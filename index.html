@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a1a2e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Verben A1–A2 Offline 2.0</title>
+  <style>
+    :root {
+      --bg: #0f0f1a; --card: #1a1a2e; --accent: #4cc9f0;
+      --success: #2ecc71; --error: #e74c3c; --text: #e8e8e8; --muted: #a0a0b0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow-x: hidden; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100dvh; padding: 6px 12px 10px; line-height: 1.35;
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+    .container { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; min-height: calc(100dvh - 16px); }
+    h1 { font-size: 1.12rem; text-align: center; margin: 2px 0 8px; color: var(--accent); flex-shrink: 0; }
+    h1 small { font-size: 0.66rem; color: var(--muted); display: block; margin-top: 1px; }
+    .screen { display: none; flex: 1; flex-direction: column; }
+    .screen.active { display: flex; }
+
+    .menu-grid { display: grid; gap: 9px; }
+    .btn {
+      background: var(--card); border: 2px solid #2a2a40; color: var(--text);
+      padding: 12px 14px; border-radius: 13px; font-size: 0.98rem; cursor: pointer;
+      text-align: left; width: 100%; -webkit-tap-highlight-color: transparent;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn.primary { background: linear-gradient(135deg, #4361ee, #3a0ca3); border-color: transparent; text-align: center; font-weight: 600; }
+    .btn.accent { border-color: var(--accent); color: var(--accent); }
+    .btn.danger { border-color: var(--error); color: var(--error); }
+    .btn.small { padding: 9px 11px; font-size: 0.9rem; }
+    .btn.opt { text-align: center; padding: 12px 8px; font-size: 0.95rem; margin-bottom: 6px; }
+    .btn.opt.correct { border-color: var(--success); background: rgba(46,204,113,0.15); }
+    .btn.opt.wrong { border-color: var(--error); background: rgba(231,76,60,0.15); }
+    .btn small { display: block; color: var(--muted); font-size: 0.78rem; margin-top: 2px; font-weight: 400; }
+
+    #train, #test { justify-content: flex-start; }
+    .train-top { flex-shrink: 0; }
+    .train-bottom { flex-shrink: 0; margin-top: 0; padding-top: 4px; padding-bottom: 8px; }
+    .card {
+      background: var(--card); border-radius: 13px; padding: 13px 13px 10px;
+      text-align: center; margin-bottom: 7px; display: flex; flex-direction: column; justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+    .prompt-label { font-size: 0.7rem; color: var(--muted); margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.3px; }
+    .prompt-main { font-size: 1.55rem; font-weight: 700; margin-bottom: 3px; word-break: break-word; line-height: 1.2; }
+    .transcription { font-size: 0.85rem; color: var(--accent); font-style: italic; margin-top: 2px; }
+
+    input[type="text"], input[type="search"] {
+      width: 100%; padding: 10px 12px; font-size: 1.1rem; border-radius: 10px;
+      border: 2px solid #2a2a40; background: #12121f; color: var(--text);
+      text-align: center; margin-bottom: 6px; outline: none; -webkit-appearance: none;
+    }
+    input:focus { border-color: var(--accent); }
+    input[type="search"] { text-align: left; }
+
+    .row { display: flex; gap: 7px; margin-bottom: 4px; }
+    .row .btn { flex: 1; text-align: center; padding: 10px 6px; font-size: 0.92rem; }
+
+    .feedback { text-align: center; font-size: 0.95rem; min-height: 22px; margin: 2px 0 4px; font-weight: 600; }
+    .feedback.ok { color: var(--success); }
+    .feedback.err { color: var(--error); }
+
+    .stats { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .progress-bar { height: 4px; background: #2a2a40; border-radius: 3px; margin-bottom: 6px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s; }
+
+    .filter-grid, .lang-select {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px;
+    }
+    .filter-grid .btn, .lang-select .btn { text-align: center; padding: 9px 5px; font-size: 0.85rem; }
+    .filter-grid .btn.active, .lang-select .btn.active {
+      background: var(--accent); color: #0f0f1a; border-color: var(--accent); font-weight: 600;
+    }
+
+    .speaker { background: none; border: none; color: var(--accent); font-size: 1.4rem; cursor: pointer; margin-top: 2px; padding: 2px 8px; }
+
+    .flash-card { perspective: 1000px; height: 190px; margin-bottom: 10px; flex-shrink: 0; }
+    .flash-inner { position: relative; width: 100%; height: 100%; transition: transform 0.4s; transform-style: preserve-3d; }
+    .flash-inner.flipped { transform: rotateY(180deg); }
+    .flash-front, .flash-back {
+      position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 14px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      background: var(--card); padding: 14px;
+    }
+    .flash-back { transform: rotateY(180deg); background: #16213e; }
+
+    .footer-note { text-align: center; font-size: 0.7rem; color: var(--muted); margin-top: 12px; line-height: 1.4; }
+    .credit { text-align: center; font-size: 0.68rem; color: #6a6a7a; margin-top: 8px; line-height: 1.45; padding-top: 7px; border-top: 1px solid #2a2a40; }
+    .credit a { color: var(--accent); text-decoration: none; }
+
+    .settings-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid #2a2a40; font-size: 0.92rem;
+    }
+    .toggle {
+      width: 44px; height: 25px; background: #2a2a40; border-radius: 13px; position: relative; cursor: pointer; flex-shrink: 0;
+    }
+    .toggle.on { background: var(--accent); }
+    .toggle::after {
+      content: ""; position: absolute; width: 19px; height: 19px; background: white; border-radius: 50%;
+      top: 3px; left: 3px; transition: left 0.2s;
+    }
+    .toggle.on::after { left: 22px; }
+
+    .help-text { font-size: 0.9rem; color: var(--muted); line-height: 1.5; }
+    .help-text b { color: var(--text); }
+    .help-text ul { padding-left: 16px; margin: 5px 0; }
+
+    /* List */
+    .list-wrap { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .verb-row {
+      display: flex; align-items: center; gap: 8px; padding: 9px 6px;
+      border-bottom: 1px solid #222233; font-size: 0.95rem;
+    }
+    .verb-row .de { font-weight: 600; flex: 0 0 38%; }
+    .verb-row .tr { color: var(--muted); flex: 1; font-size: 0.88rem; }
+    .star {
+      background: none; border: none; font-size: 1.25rem; cursor: pointer; padding: 4px;
+      color: #555; flex-shrink: 0;
+    }
+    .star.on { color: #f1c40f; }
+    .list-count { font-size: 0.78rem; color: var(--muted); margin: 4px 0 6px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 id="appTitle">🇩🇪 Verben A1–A2<small>Offline 2.0 · ~120 глаголов</small></h1>
+
+    <!-- MENU -->
+    <div id="menu" class="screen active">
+      <div class="menu-grid">
+        <button class="btn primary" onclick="startMode('de2ru')"><span id="m_de2ru">🇩🇪 → 🇷🇺  Глагол → перевод</span><small>Пишешь перевод</small></button>
+        <button class="btn primary" onclick="startMode('ru2de')"><span id="m_ru2de">🇷🇺 → 🇩🇪  Перевод → глагол</span><small>Пишешь немецкий глагол</small></button>
+        <button class="btn accent" onclick="startMode('flash')"><span id="m_flash">🃏 Карточки</span><small>Переворот + озвучка</small></button>
+        <button class="btn" onclick="startMode('listen')"><span id="m_listen">🔊 Слушаю → перевод</span><small>Озвучка → пишешь перевод</small></button>
+        <button class="btn" onclick="startMode('testDe')"><span id="m_testDe">📝 Тест: глагол → 4 варианта</span><small>Выбери правильный перевод</small></button>
+        <button class="btn" onclick="startMode('testRu')"><span id="m_testRu">📝 Тест: перевод → 4 варианта</span><small>Выбери правильный глагол</small></button>
+        <button class="btn" onclick="showList()"><span id="m_list">📋 Список всех глаголов</span><small>Поиск + ⭐ избранное</small></button>
+        <button class="btn" onclick="showScreen('settings')"><span id="m_set">⚙️ Настройки / фильтр</span></button>
+        <button class="btn" onclick="showScreen('help')"><span id="m_help">❓ Помощь</span></button>
+      </div>
+      <div class="footer-note" id="footerNote">Офлайн · Chrome → ⋮ → «На главный экран»</div>
+      <div class="credit">Made with AI · AleX_Dulin<br><a href="mailto:sasha.dulin@gmail.com">sasha.dulin@gmail.com</a> · Free</div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="settings" class="screen">
+      <h2 style="margin-bottom:10px;text-align:center" id="s_title">Настройки</h2>
+      <p style="margin-bottom:5px;color:var(--muted);font-size:0.88rem" id="s_filter">Какие глаголы учить:</p>
+      <div class="filter-grid" id="filterButtons">
+        <button class="btn active" data-filter="all">Все</button>
+        <button class="btn" data-filter="top">Топ / важные</button>
+        <button class="btn" data-filter="modal">Модальные</button>
+        <button class="btn" data-filter="prefix">С приставками</button>
+        <button class="btn" data-filter="strong">Сильные</button>
+        <button class="btn" data-filter="fav">⭐ Избранные</button>
+      </div>
+      <p style="margin-bottom:5px;color:var(--muted);font-size:0.88rem" id="s_lang">Язык интерфейса:</p>
+      <div class="lang-select" id="langButtons">
+        <button class="btn active" data-lang="ru">Русский</button>
+        <button class="btn" data-lang="uk">Українська</button>
+      </div>
+      <div class="settings-row"><span id="s_auto">Озвучка автоматически</span><div class="toggle on" id="autoSpeak" onclick="this.classList.toggle('on')"></div></div>
+      <div class="settings-row"><span id="s_strict">Строгая проверка</span><div class="toggle" id="strictMode" onclick="this.classList.toggle('on')"></div></div>
+      <button class="btn primary" style="margin-top:14px" onclick="showScreen('menu')" id="s_back">← Назад</button>
+      <button class="btn danger" style="margin-top:7px" onclick="resetStats()" id="s_reset">Сбросить ошибки</button>
+    </div>
+
+    <!-- HELP -->
+    <div id="help" class="screen">
+      <h2 style="margin-bottom:8px;text-align:center">Помощь</h2>
+      <div class="help-text">
+        <p><b>Фильтры:</b> Топ / важные, Модальные, С приставками, Сильные, Избранные.</p>
+        <p style="margin-top:6px"><b>Избранное:</b> открой «Список», нажми ⭐ рядом с глаголом. Потом в настройках выбери «Избранные».</p>
+        <p style="margin-top:6px"><b>Тесты:</b> 4 варианта ответа — быстрее и легче для повторения.</p>
+        <p style="margin-top:6px">Всё работает офлайн.</p>
+      </div>
+      <button class="btn primary" style="margin-top:14px" onclick="showScreen('menu')">← Назад</button>
+    </div>
+
+    <!-- LIST -->
+    <div id="list" class="screen">
+      <input type="search" id="listSearch" placeholder="Поиск..." oninput="renderList()" />
+      <div class="list-count" id="listCount"></div>
+      <div class="list-wrap" id="listBody"></div>
+      <button class="btn small" style="margin-top:8px" onclick="showScreen('menu')">← В меню</button>
+    </div>
+
+    <!-- TRAIN -->
+    <div id="train" class="screen">
+      <div class="train-top">
+        <div class="stats"><span id="score">✓ 0</span><span id="streak">🔥 0</span><span id="remaining">—</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+        <div class="card">
+          <div class="prompt-label" id="promptLabel">—</div>
+          <div class="prompt-main" id="promptMain">—</div>
+          <div class="transcription" id="transcription"></div>
+          <button class="speaker" onclick="speakCurrent()">🔊</button>
+        </div>
+      </div>
+      <div class="train-bottom" id="inputArea">
+        <input type="text" id="userInput" placeholder="..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+        <div class="row">
+          <button class="btn" id="btnCheck" onclick="checkAnswer()">Проверить</button>
+          <button class="btn" id="btnSkip" onclick="skipCard()">Пропустить</button>
+        </div>
+        <div class="feedback" id="feedback"></div>
+        <button class="btn small" onclick="endSession()">← В меню</button>
+      </div>
+    </div>
+
+    <!-- TEST (MCQ) -->
+    <div id="test" class="screen">
+      <div class="train-top">
+        <div class="stats"><span id="testScore">✓ 0</span><span id="testStreak">🔥 0</span><span id="testRem">—</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="testProgress"></div></div>
+        <div class="card">
+          <div class="prompt-label" id="testLabel">—</div>
+          <div class="prompt-main" id="testMain">—</div>
+          <button class="speaker" onclick="speakCurrent()">🔊</button>
+        </div>
+      </div>
+      <div class="train-bottom" id="testOptions"></div>
+      <div class="feedback" id="testFeedback"></div>
+      <button class="btn small" onclick="endSession()">← В меню</button>
+    </div>
+
+    <!-- FLASH -->
+    <div id="flash" class="screen">
+      <div class="stats"><span id="flashScore">Карточка 1</span><span id="flashTotal"></span></div>
+      <div class="flash-card" onclick="flipCard()">
+        <div class="flash-inner" id="flashInner">
+          <div class="flash-front">
+            <div class="prompt-label">Нажми, чтобы перевернуть</div>
+            <div class="prompt-main" id="flashFront">—</div>
+            <button class="speaker" onclick="event.stopPropagation();speakCurrent()">🔊</button>
+          </div>
+          <div class="flash-back">
+            <div class="prompt-main" id="flashBack">—</div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn" onclick="flashNext(false)">😕 Не знал</button>
+        <button class="btn primary" onclick="flashNext(true)">✓ Знал</button>
+      </div>
+      <button class="btn small" style="margin-top:8px" onclick="endSession()">← В меню</button>
+    </div>
+  </div>
+
+<script>
+// ===================== DATA =====================
+const VERBS = [
+  {de:"sein",ru:"быть",uk:"бути",tags:["top","strong"]},
+  {de:"haben",ru:"иметь",uk:"мати",tags:["top","strong"]},
+  {de:"werden",ru:"становиться",uk:"ставати",tags:["top","strong"]},
+  {de:"können",ru:"мочь / уметь",uk:"могти / вміти",tags:["top","modal"]},
+  {de:"müssen",ru:"должен / нужно",uk:"мусити",tags:["top","modal"]},
+  {de:"wollen",ru:"хотеть",uk:"хотіти",tags:["top","modal"]},
+  {de:"sollen",ru:"следует / должен",uk:"слід / повинен",tags:["top","modal"]},
+  {de:"dürfen",ru:"можно / разрешено",uk:"можна",tags:["top","modal"]},
+  {de:"mögen",ru:"любить / нравиться",uk:"любити",tags:["top","modal"]},
+  {de:"machen",ru:"делать",uk:"робити",tags:["top"]},
+  {de:"gehen",ru:"идти",uk:"іти",tags:["top","strong"]},
+  {de:"kommen",ru:"приходить",uk:"приходити",tags:["top","strong"]},
+  {de:"sagen",ru:"говорить / сказать",uk:"казати / говорити",tags:["top"]},
+  {de:"sehen",ru:"видеть",uk:"бачити",tags:["top","strong"]},
+  {de:"geben",ru:"давать",uk:"давати",tags:["top","strong"]},
+  {de:"nehmen",ru:"брать",uk:"брати",tags:["top","strong"]},
+  {de:"wissen",ru:"знать (факт)",uk:"знати (факт)",tags:["top","strong"]},
+  {de:"kennen",ru:"знать (человека)",uk:"знати (людину)",tags:["top"]},
+  {de:"sprechen",ru:"говорить",uk:"говорити",tags:["top","strong"]},
+  {de:"fragen",ru:"спрашивать",uk:"питати",tags:["top"]},
+  {de:"antworten",ru:"отвечать",uk:"відповідати",tags:["top"]},
+  {de:"arbeiten",ru:"работать",uk:"працювати",tags:["top"]},
+  {de:"wohnen",ru:"жить (где)",uk:"жити (де)",tags:["top"]},
+  {de:"leben",ru:"жить",uk:"жити",tags:["top"]},
+  {de:"lernen",ru:"учить",uk:"вчити",tags:["top"]},
+  {de:"studieren",ru:"учиться в вузе",uk:"навчатися",tags:["top"]},
+  {de:"essen",ru:"есть",uk:"їсти",tags:["top","strong"]},
+  {de:"trinken",ru:"пить",uk:"пити",tags:["top"]},
+  {de:"schlafen",ru:"спать",uk:"спати",tags:["top","strong"]},
+  {de:"fahren",ru:"ехать",uk:"їхати",tags:["top","strong"]},
+  {de:"laufen",ru:"бегать / идти",uk:"бігати / іти",tags:["top","strong"]},
+  {de:"stehen",ru:"стоять",uk:"стояти",tags:["top","strong"]},
+  {de:"sitzen",ru:"сидеть",uk:"сидіти",tags:["top","strong"]},
+  {de:"liegen",ru:"лежать",uk:"лежати",tags:["top","strong"]},
+  {de:"finden",ru:"находить",uk:"знаходити",tags:["top","strong"]},
+  {de:"suchen",ru:"искать",uk:"шукати",tags:["top"]},
+  {de:"helfen",ru:"помогать",uk:"допомагати",tags:["top","strong"]},
+  {de:"brauchen",ru:"нуждаться",uk:"потребувати",tags:["top"]},
+  {de:"kaufen",ru:"покупать",uk:"купувати",tags:["top"]},
+  {de:"verkaufen",ru:"продавать",uk:"продавати",tags:["top"]},
+  {de:"lesen",ru:"читать",uk:"читати",tags:["top","strong"]},
+  {de:"schreiben",ru:"писать",uk:"писати",tags:["top","strong"]},
+  {de:"hören",ru:"слышать / слушать",uk:"чути / слухати",tags:["top"]},
+  {de:"denken",ru:"думать",uk:"думати",tags:["top","strong"]},
+  {de:"glauben",ru:"верить",uk:"вірити",tags:["top"]},
+  {de:"verstehen",ru:"понимать",uk:"розуміти",tags:["top","strong"]},
+  {de:"beginnen",ru:"начинать",uk:"починати",tags:["top","strong"]},
+  {de:"spielen",ru:"играть",uk:"грати",tags:["top"]},
+  {de:"öffnen",ru:"открывать",uk:"відкривати",tags:["top"]},
+  {de:"schließen",ru:"закрывать",uk:"закривати",tags:["top","strong"]},
+  {de:"warten",ru:"ждать",uk:"чекати",tags:["top"]},
+  {de:"bleiben",ru:"оставаться",uk:"залишатися",tags:["top","strong"]},
+  {de:"lassen",ru:"оставлять",uk:"залишати",tags:["top","strong"]},
+  {de:"heißen",ru:"называться",uk:"зватися",tags:["top","strong"]},
+  {de:"kosten",ru:"стоить",uk:"коштувати",tags:["top"]},
+  {de:"bezahlen",ru:"платить",uk:"платити",tags:["top"]},
+  {de:"zeigen",ru:"показывать",uk:"показувати",tags:["top"]},
+  {de:"bringen",ru:"приносить",uk:"приносити",tags:["top","strong"]},
+  {de:"holen",ru:"приносить / забирать",uk:"приносити / забирати",tags:["top"]},
+  {de:"tun",ru:"делать",uk:"робити",tags:["strong"]},
+  {de:"halten",ru:"держать",uk:"тримати",tags:["strong"]},
+  {de:"fallen",ru:"падать",uk:"падати",tags:["strong"]},
+  {de:"rufen",ru:"звать",uk:"кликати",tags:["strong"]},
+  {de:"anrufen",ru:"звонить",uk:"телефонувати",tags:["prefix","top"]},
+  {de:"aufstehen",ru:"вставать",uk:"вставати",tags:["prefix","strong","top"]},
+  {de:"einkaufen",ru:"делать покупки",uk:"робити покупки",tags:["prefix","top"]},
+  {de:"fernsehen",ru:"смотреть ТВ",uk:"дивитися ТБ",tags:["prefix"]},
+  {de:"mitkommen",ru:"идти вместе",uk:"іти разом",tags:["prefix"]},
+  {de:"mitbringen",ru:"приносить с собой",uk:"приносити з собою",tags:["prefix"]},
+  {de:"aufmachen",ru:"открывать",uk:"відкривати",tags:["prefix"]},
+  {de:"zumachen",ru:"закрывать",uk:"закривати",tags:["prefix"]},
+  {de:"anfangen",ru:"начинать",uk:"починати",tags:["prefix","strong","top"]},
+  {de:"aufhören",ru:"прекращать",uk:"припиняти",tags:["prefix"]},
+  {de:"einladen",ru:"приглашать",uk:"запрошувати",tags:["prefix","strong"]},
+  {de:"aussehen",ru:"выглядеть",uk:"виглядати",tags:["prefix","strong"]},
+  {de:"ankommen",ru:"прибывать",uk:"прибувати",tags:["prefix","strong","top"]},
+  {de:"abfahren",ru:"отъезжать",uk:"від'їжджати",tags:["prefix","strong"]},
+  {de:"abholen",ru:"забирать / встречать",uk:"забирати",tags:["prefix","top"]},
+  {de:"vorbereiten",ru:"подготавливать",uk:"готувати",tags:["prefix"]},
+  {de:"besuchen",ru:"посещать",uk:"відвідувати",tags:[]},
+  {de:"erzählen",ru:"рассказывать",uk:"розповідати",tags:[]},
+  {de:"erklären",ru:"объяснять",uk:"пояснювати",tags:[]},
+  {de:"vergessen",ru:"забывать",uk:"забувати",tags:["strong"]},
+  {de:"erinnern",ru:"помнить",uk:"пам'ятати",tags:[]},
+  {de:"treffen",ru:"встречать",uk:"зустрічати",tags:["strong"]},
+  {de:"reisen",ru:"путешествовать",uk:"подорожувати",tags:[]},
+  {de:"fliegen",ru:"лететь",uk:"літати",tags:["strong"]},
+  {de:"schwimmen",ru:"плавать",uk:"плавати",tags:["strong"]},
+  {de:"kochen",ru:"готовить еду",uk:"готувати",tags:[]},
+  {de:"waschen",ru:"мыть",uk:"мити",tags:["strong"]},
+  {de:"putzen",ru:"чистить",uk:"чистити",tags:[]},
+  {de:"anziehen",ru:"надевать",uk:"одягати",tags:["prefix","strong"]},
+  {de:"ausziehen",ru:"снимать одежду",uk:"знімати",tags:["prefix","strong"]},
+  {de:"wechseln",ru:"менять",uk:"міняти",tags:[]},
+  {de:"probieren",ru:"пробовать",uk:"пробувати",tags:[]},
+  {de:"versuchen",ru:"пытаться",uk:"намагатися",tags:[]},
+  {de:"gewinnen",ru:"выигрывать",uk:"вигравати",tags:["strong"]},
+  {de:"verlieren",ru:"терять",uk:"втрачати",tags:["strong"]},
+  {de:"bekommen",ru:"получать",uk:"отримувати",tags:["strong"]},
+  {de:"schenken",ru:"дарить",uk:"дарувати",tags:[]},
+  {de:"ausleihen",ru:"одалживать",uk:"позичати",tags:["prefix"]},
+  {de:"mieten",ru:"арендовать",uk:"орендувати",tags:[]},
+  {de:"verdienen",ru:"зарабатывать",uk:"заробляти",tags:[]},
+  {de:"sparen",ru:"экономить",uk:"економити",tags:[]},
+  {de:"ausgeben",ru:"тратить",uk:"витрачати",tags:["prefix","strong"]},
+  {de:"bestellen",ru:"заказывать",uk:"замовляти",tags:[]},
+  {de:"buchen",ru:"бронировать",uk:"бронювати",tags:[]},
+  {de:"anmelden",ru:"записываться",uk:"реєструватися",tags:["prefix"]},
+  {de:"gefallen",ru:"нравиться",uk:"подобатися",tags:["strong"]},
+  {de:"fehlen",ru:"не хватать",uk:"бракувати",tags:[]},
+  {de:"passen",ru:"подходить",uk:"підходити",tags:[]},
+  {de:"funktionieren",ru:"работать (техника)",uk:"працювати",tags:[]},
+  {de:"regnen",ru:"идти (дождь)",uk:"іти (дощ)",tags:[]},
+  {de:"scheinen",ru:"светить",uk:"світити",tags:["strong"]},
+  {de:"weinen",ru:"плакать",uk:"плакати",tags:[]},
+  {de:"lachen",ru:"смеяться",uk:"сміятися",tags:[]},
+  {de:"fühlen",ru:"чувствовать",uk:"відчувати",tags:[]},
+  {de:"wünschen",ru:"желать",uk:"бажати",tags:[]},
+  {de:"hoffen",ru:"надеяться",uk:"сподіватися",tags:[]},
+  {de:"planen",ru:"планировать",uk:"планувати",tags:[]},
+  {de:"entscheiden",ru:"решать",uk:"вирішувати",tags:["strong"]},
+  {de:"wählen",ru:"выбирать",uk:"обирати",tags:[]},
+  {de:"übersetzen",ru:"переводить",uk:"перекладати",tags:[]},
+  {de:"wiederholen",ru:"повторять",uk:"повторювати",tags:[]},
+  {de:"üben",ru:"упражняться",uk:"вправлятися",tags:[]},
+  {de:"prüfen",ru:"проверять",uk:"перевіряти",tags:[]},
+  {de:"passieren",ru:"случаться",uk:"траплятися",tags:[]},
+  {de:"geschehen",ru:"происходить",uk:"відбуватися",tags:["strong"]},
+  {de:"tragen",ru:"носить",uk:"носити",tags:["strong"]},
+  {de:"ziehen",ru:"тянуть",uk:"тягнути",tags:["strong"]},
+  {de:"bauen",ru:"строить",uk:"будувати",tags:[]},
+  {de:"reparieren",ru:"чинить",uk:"ремонтувати",tags:[]}
+];
+
+// ===================== STATE =====================
+let lang = localStorage.getItem("v2lang") || "ru";
+let filter = localStorage.getItem("v2filter") || "all";
+let favorites = JSON.parse(localStorage.getItem("v2fav") || "[]");
+let mistakes = JSON.parse(localStorage.getItem("v2mist") || "{}");
+let currentMode = null, queue = [], currentItem = null;
+let score = 0, streak = 0, totalInSession = 0, flashIndex = 0;
+let autoSpeak = true, strictMode = false;
+
+function t(key) {
+  const map = {
+    remaining: lang==="uk"?"залишилось":"осталось",
+    correct: "✓ Правильно!",
+    done: lang==="uk"?"Готово!":"Готово!",
+    sessionEnd: lang==="uk"?"Сесію завершено":"Сессия окончена"
+  };
+  return map[key] || key;
+}
+
+function tr(item) { return lang === "uk" ? item.uk : item.ru; }
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  const title = document.getElementById("appTitle");
+  if (title) title.style.display = (id==="menu"||id==="settings"||id==="help") ? "block" : "none";
+  if (window.speechSynthesis) speechSynthesis.cancel();
+}
+
+// filter + lang buttons
+document.getElementById("filterButtons").addEventListener("click", e => {
+  if (!e.target.dataset.filter) return;
+  filter = e.target.dataset.filter;
+  localStorage.setItem("v2filter", filter);
+  document.querySelectorAll("#filterButtons .btn").forEach(b => b.classList.toggle("active", b.dataset.filter===filter));
+});
+document.getElementById("langButtons").addEventListener("click", e => {
+  if (!e.target.dataset.lang) return;
+  lang = e.target.dataset.lang;
+  localStorage.setItem("v2lang", lang);
+  document.querySelectorAll("#langButtons .btn").forEach(b => b.classList.toggle("active", b.dataset.lang===lang));
+});
+
+function resetStats() {
+  if (confirm("Сбросить ошибки?")) { mistakes = {}; localStorage.removeItem("v2mist"); alert("OK"); }
+}
+
+function getFiltered() {
+  let list = VERBS.slice();
+  if (filter === "top") list = list.filter(v => v.tags.includes("top"));
+  else if (filter === "modal") list = list.filter(v => v.tags.includes("modal"));
+  else if (filter === "prefix") list = list.filter(v => v.tags.includes("prefix"));
+  else if (filter === "strong") list = list.filter(v => v.tags.includes("strong"));
+  else if (filter === "fav") list = list.filter(v => favorites.includes(v.de));
+  return list;
+}
+
+function buildQueue() {
+  let list = getFiltered();
+  if (list.length === 0) {
+    alert(filter==="fav" ? "Нет избранных. Отметь ⭐ в списке." : "Пустой фильтр");
+    return [];
+  }
+  for (let i = list.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  const weighted = [];
+  list.forEach(v => {
+    weighted.push(v);
+    if (mistakes[v.de] > 0) for (let k=0;k<Math.min(mistakes[v.de],2);k++) weighted.push(v);
+  });
+  for (let i = weighted.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [weighted[i], weighted[j]] = [weighted[j], weighted[i]];
+  }
+  return weighted.slice(0, Math.min(weighted.length, 40));
+}
+
+function startMode(mode) {
+  autoSpeak = document.getElementById("autoSpeak").classList.contains("on");
+  strictMode = document.getElementById("strictMode").classList.contains("on");
+  currentMode = mode;
+  queue = buildQueue();
+  if (!queue.length) return;
+  score=0; streak=0; totalInSession=queue.length; flashIndex=0;
+
+  if (mode === "flash") { showScreen("flash"); nextFlash(); }
+  else if (mode === "testDe" || mode === "testRu") { showScreen("test"); nextTest(); }
+  else { showScreen("train"); document.getElementById("userInput").value=""; updateStats(); nextCard(); }
+}
+
+function updateStats() {
+  document.getElementById("score").textContent = "✓ "+score;
+  document.getElementById("streak").textContent = "🔥 "+streak;
+  document.getElementById("remaining").textContent = t("remaining")+" "+queue.length;
+  document.getElementById("progress").style.width = (totalInSession?((totalInSession-queue.length)/totalInSession*100):0)+"%";
+}
+function updateTestStats() {
+  document.getElementById("testScore").textContent = "✓ "+score;
+  document.getElementById("testStreak").textContent = "🔥 "+streak;
+  document.getElementById("testRem").textContent = t("remaining")+" "+queue.length;
+  document.getElementById("testProgress").style.width = (totalInSession?((totalInSession-queue.length)/totalInSession*100):0)+"%";
+}
+
+function nextCard() {
+  if (!queue.length) {
+    document.getElementById("promptMain").textContent = t("done");
+    document.getElementById("promptLabel").textContent = t("sessionEnd");
+    document.getElementById("transcription").textContent = "✓ "+score+" / "+totalInSession;
+    document.getElementById("inputArea").style.display = "none";
+    return;
+  }
+  document.getElementById("inputArea").style.display = "block";
+  currentItem = queue.shift();
+  const label = document.getElementById("promptLabel");
+  const main = document.getElementById("promptMain");
+  const input = document.getElementById("userInput");
+
+  if (currentMode==="de2ru" || currentMode==="listen") {
+    label.textContent = currentMode==="listen" ? "Слушай и напиши перевод" : "Напиши перевод";
+    main.textContent = currentMode==="listen" ? "🔊" : currentItem.de;
+    input.placeholder = lang==="uk" ? "наприклад: робити" : "например: делать";
+  } else {
+    label.textContent = "Напиши немецкий глагол";
+    main.textContent = tr(currentItem);
+    input.placeholder = "например: machen";
+  }
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("feedback").className = "feedback";
+  input.value = "";
+  setTimeout(()=>input.focus(), 80);
+  if (autoSpeak || currentMode==="listen") setTimeout(()=>speak(currentItem.de), 250);
+  updateStats();
+}
+
+function normalize(s) {
+  return s.toLowerCase().replace(/ß/g,"ss").replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue")
+    .replace(/[^a-zа-яёіїєґ0-9\s]/gi,"").replace(/\s+/g," ").trim();
+}
+
+function checkAnswer() {
+  const val = document.getElementById("userInput").value.trim();
+  if (!val) return;
+  let correct = false;
+  const de = currentItem.de;
+  const translation = tr(currentItem);
+
+  if (currentMode==="de2ru" || currentMode==="listen") {
+    const normUser = normalize(val);
+    const variants = translation.split("/").map(s=>normalize(s.trim()));
+    correct = variants.some(v => strictMode ? normUser===v : (normUser===v || normUser.includes(v) || v.includes(normUser)));
+  } else {
+    const nu = normalize(val), nc = normalize(de);
+    correct = strictMode ? nu===nc : (nu===nc || nc.startsWith(nu) || nu===nc.replace(/en$/,""));
+  }
+
+  const fb = document.getElementById("feedback");
+  if (correct) {
+    fb.textContent = t("correct"); fb.className = "feedback ok";
+    score++; streak++;
+    if (mistakes[de]) { mistakes[de]=Math.max(0,mistakes[de]-1); if(!mistakes[de]) delete mistakes[de]; }
+  } else {
+    fb.textContent = `✗ ${de} — ${translation}`;
+    fb.className = "feedback err";
+    streak = 0;
+    mistakes[de] = (mistakes[de]||0)+1;
+  }
+  localStorage.setItem("v2mist", JSON.stringify(mistakes));
+  updateStats();
+  setTimeout(nextCard, correct ? 700 : 3000);
+}
+
+function skipCard() {
+  document.getElementById("feedback").textContent = `→ ${currentItem.de} — ${tr(currentItem)}`;
+  mistakes[currentItem.de] = (mistakes[currentItem.de]||0)+1;
+  localStorage.setItem("v2mist", JSON.stringify(mistakes));
+  setTimeout(nextCard, 1800);
+}
+
+function endSession() { showScreen("menu"); }
+
+// ===================== TEST MCQ =====================
+function nextTest() {
+  if (!queue.length) {
+    document.getElementById("testMain").textContent = t("done");
+    document.getElementById("testLabel").textContent = t("sessionEnd");
+    document.getElementById("testOptions").innerHTML = "";
+    document.getElementById("testFeedback").textContent = "✓ "+score+" / "+totalInSession;
+    return;
+  }
+  currentItem = queue.shift();
+  const isDe = currentMode === "testDe";
+  document.getElementById("testLabel").textContent = isDe ? "Выбери перевод" : "Выбери глагол";
+  document.getElementById("testMain").textContent = isDe ? currentItem.de : tr(currentItem);
+  document.getElementById("testFeedback").textContent = "";
+  document.getElementById("testFeedback").className = "feedback";
+
+  // 4 options
+  const correct = isDe ? tr(currentItem) : currentItem.de;
+  let pool = getFiltered().filter(v => v.de !== currentItem.de);
+  for (let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  const wrongs = pool.slice(0,3).map(v => isDe ? tr(v) : v.de);
+  const opts = [correct, ...wrongs];
+  for (let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]];}
+
+  const box = document.getElementById("testOptions");
+  box.innerHTML = "";
+  opts.forEach(o => {
+    const b = document.createElement("button");
+    b.className = "btn opt";
+    b.textContent = o;
+    b.onclick = () => chooseOption(b, o, correct, isDe);
+    box.appendChild(b);
+  });
+  if (autoSpeak && isDe) setTimeout(()=>speak(currentItem.de), 250);
+  updateTestStats();
+}
+
+function chooseOption(btn, chosen, correct, isDe) {
+  const all = document.querySelectorAll("#testOptions .btn");
+  all.forEach(b => b.onclick = null);
+  if (chosen === correct) {
+    btn.classList.add("correct");
+    document.getElementById("testFeedback").textContent = t("correct");
+    document.getElementById("testFeedback").className = "feedback ok";
+    score++; streak++;
+    if (mistakes[currentItem.de]) { mistakes[currentItem.de]=Math.max(0,mistakes[currentItem.de]-1); if(!mistakes[currentItem.de]) delete mistakes[currentItem.de]; }
+  } else {
+    btn.classList.add("wrong");
+    all.forEach(b => { if (b.textContent===correct) b.classList.add("correct"); });
+    document.getElementById("testFeedback").textContent = `✗ ${currentItem.de} — ${tr(currentItem)}`;
+    document.getElementById("testFeedback").className = "feedback err";
+    streak = 0;
+    mistakes[currentItem.de] = (mistakes[currentItem.de]||0)+1;
+  }
+  localStorage.setItem("v2mist", JSON.stringify(mistakes));
+  updateTestStats();
+  setTimeout(nextTest, chosen===correct ? 800 : 2800);
+}
+
+// ===================== FLASH =====================
+function nextFlash() {
+  if (!queue.length) {
+    document.getElementById("flashFront").textContent = t("done");
+    document.getElementById("flashBack").textContent = "✓ "+score;
+    return;
+  }
+  currentItem = queue.shift();
+  flashIndex++;
+  document.getElementById("flashFront").textContent = currentItem.de;
+  document.getElementById("flashBack").textContent = tr(currentItem);
+  document.getElementById("flashInner").classList.remove("flipped");
+  document.getElementById("flashScore").textContent = "Карточка "+flashIndex;
+  document.getElementById("flashTotal").textContent = t("remaining")+" "+queue.length;
+  if (autoSpeak) setTimeout(()=>speak(currentItem.de), 300);
+}
+function flipCard() { document.getElementById("flashInner").classList.toggle("flipped"); }
+function flashNext(knew) {
+  if (knew) score++;
+  else { mistakes[currentItem.de]=(mistakes[currentItem.de]||0)+1; localStorage.setItem("v2mist",JSON.stringify(mistakes)); }
+  nextFlash();
+}
+
+// ===================== LIST + FAVORITES =====================
+function showList() { showScreen("list"); renderList(); }
+
+function toggleFav(de) {
+  const i = favorites.indexOf(de);
+  if (i >= 0) favorites.splice(i,1);
+  else favorites.push(de);
+  localStorage.setItem("v2fav", JSON.stringify(favorites));
+  renderList();
+}
+
+function renderList() {
+  const q = (document.getElementById("listSearch").value || "").toLowerCase().trim();
+  let list = VERBS.slice();
+  if (q) list = list.filter(v => v.de.includes(q) || v.ru.toLowerCase().includes(q) || v.uk.toLowerCase().includes(q));
+  list.sort((a,b) => a.de.localeCompare(b.de));
+  document.getElementById("listCount").textContent = list.length + " глаголов · ⭐ " + favorites.length;
+  const body = document.getElementById("listBody");
+  body.innerHTML = "";
+  list.forEach(v => {
+    const row = document.createElement("div");
+    row.className = "verb-row";
+    const starOn = favorites.includes(v.de);
+    row.innerHTML = `<button class="star ${starOn?"on":""}" data-de="${v.de}">${starOn?"★":"☆"}</button>
+      <span class="de">${v.de}</span><span class="tr">${tr(v)}</span>`;
+    row.querySelector(".star").onclick = (e) => { e.stopPropagation(); toggleFav(v.de); };
+    body.appendChild(row);
+  });
+}
+
+// ===================== TTS =====================
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "de-DE"; u.rate = 0.9;
+  const voices = speechSynthesis.getVoices();
+  const de = voices.find(v => v.lang.startsWith("de"));
+  if (de) u.voice = de;
+  speechSynthesis.speak(u);
+}
+function speakCurrent() { if (currentItem) speak(currentItem.de); }
+if (window.speechSynthesis) { speechSynthesis.onvoiceschanged = ()=>{}; speechSynthesis.getVoices(); }
+
+document.getElementById("userInput").addEventListener("keydown", e => { if (e.key==="Enter") checkAnswer(); });
+
+// init filter button state
+document.querySelectorAll("#filterButtons .btn").forEach(b => b.classList.toggle("active", b.dataset.filter===filter));
+document.querySelectorAll("#langButtons .btn").forEach(b => b.classList.toggle("active", b.dataset.lang===lang));
+</script>
+</body>
+</html>
