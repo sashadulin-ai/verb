@@ -1,16 +1,27 @@
+
 <!DOCTYPE html>
+<!--
+  ====================================================================
+  Verben A1–A2 (AT) · Offline Trainer
+  Author / Creator: AleX_Dulin (sasha.dulin@gmail.com)
+  © 2026 AleX_Dulin. All rights reserved. Built with AI assistance.
+  ====================================================================
+-->
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="author" content="AleX_Dulin" />
+  <meta name="copyright" content="© 2026 AleX_Dulin" />
   <meta name="theme-color" content="#1a1a2e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>Verben A1–A2 Offline 2.0</title>
+  <title>Verben A1–A2 (AT) · Offline 3.0 · AleX_Dulin</title>
   <style>
     :root {
       --bg: #0f0f1a; --card: #1a1a2e; --accent: #4cc9f0;
       --success: #2ecc71; --error: #e74c3c; --text: #e8e8e8; --muted: #a0a0b0;
+      --modal: #f39c12; --strong: #ff595e; --prefix: #c77dff; --weak: #4ea8de;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; overflow-x: hidden; }
@@ -21,41 +32,151 @@
       padding-bottom: max(10px, env(safe-area-inset-bottom));
     }
     .container { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; min-height: calc(100dvh - 16px); }
-    h1 { font-size: 1.12rem; text-align: center; margin: 2px 0 8px; color: var(--accent); flex-shrink: 0; }
-    h1 small { font-size: 0.66rem; color: var(--muted); display: block; margin-top: 1px; }
+    h1 { font-size: 1.1rem; text-align: center; margin: 2px 0 6px; color: var(--accent); flex-shrink: 0; }
+    h1 small { font-size: 0.68rem; color: var(--muted); display: block; margin-top: 2px; font-weight: 400; }
     .screen { display: none; flex: 1; flex-direction: column; }
     .screen.active { display: flex; }
 
-    .menu-grid { display: grid; gap: 9px; }
+    .emoji-ico { margin-right: 6px; }
+    .tag-badge {
+      display: inline-block; font-size: 0.62rem; font-weight: 700;
+      padding: 1px 5px; border-radius: 5px; vertical-align: middle; margin-left: 4px;
+    }
+    .tag-at { background: rgba(255, 89, 94, 0.18); color: #ff8fa3; border: 1px solid rgba(255, 89, 94, 0.4); }
+    .tag-sep { background: rgba(199, 125, 255, 0.18); color: #e0aaff; border: 1px solid rgba(199, 125, 255, 0.4); }
+    .tag-str { background: rgba(78, 168, 222, 0.18); color: #90e0ef; border: 1px solid rgba(78, 168, 222, 0.4); }
+
+    .menu-grid { display: grid; gap: 8px; }
     .btn {
       background: var(--card); border: 2px solid #2a2a40; color: var(--text);
-      padding: 12px 14px; border-radius: 13px; font-size: 0.98rem; cursor: pointer;
+      padding: 11px 13px; border-radius: 13px; font-size: 0.96rem; cursor: pointer;
       text-align: left; width: 100%; -webkit-tap-highlight-color: transparent;
     }
     .btn:active { transform: scale(0.98); }
     .btn.primary { background: linear-gradient(135deg, #4361ee, #3a0ca3); border-color: transparent; text-align: center; font-weight: 600; }
     .btn.accent { border-color: var(--accent); color: var(--accent); }
+    .btn.conj-accent { border-color: #c77dff; color: #e0aaff; }
     .btn.danger { border-color: var(--error); color: var(--error); }
-    .btn.small { padding: 9px 11px; font-size: 0.9rem; }
-    .btn.opt { text-align: center; padding: 12px 8px; font-size: 0.95rem; margin-bottom: 6px; }
+    .btn.small { padding: 9px 11px; font-size: 0.9rem; text-align: center; }
+    .btn.opt { text-align: center; padding: 11px 8px; font-size: 0.96rem; margin-bottom: 6px; }
     .btn.opt.correct { border-color: var(--success); background: rgba(46,204,113,0.15); }
     .btn.opt.wrong { border-color: var(--error); background: rgba(231,76,60,0.15); }
-    .btn small { display: block; color: var(--muted); font-size: 0.78rem; margin-top: 2px; font-weight: 400; }
+    .btn small { display: block; color: var(--muted); font-size: 0.76rem; margin-top: 2px; font-weight: 400; }
 
-    #train, #test { justify-content: flex-start; }
+    /* Conjugation Quiz 6-option grid */
+    .conj-opts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 4px;
+    }
+    .conj-opts-grid .btn.opt {
+      margin-bottom: 0;
+      padding: 12px 6px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pronoun-badge {
+      display: inline-block;
+      margin: 6px auto 2px;
+      padding: 5px 16px;
+      border-radius: 10px;
+      background: rgba(199, 125, 255, 0.16);
+      border: 1.5px solid #c77dff;
+      color: #e0aaff;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    .pronoun-sub-hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Results / Summary Screen */
+    .result-box {
+      background: var(--card);
+      border: 1px solid #2a2a40;
+      border-radius: 16px;
+      padding: 16px 14px;
+      text-align: center;
+      margin-bottom: 10px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+    .result-emoji { font-size: 2.4rem; margin-bottom: 4px; }
+    .result-title { font-size: 1.25rem; font-weight: 800; color: var(--accent); margin-bottom: 2px; }
+    .result-mode { font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; }
+    .result-acc {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--success);
+      line-height: 1.1;
+      margin: 4px 0 10px;
+    }
+    .result-acc.mid { color: #f39c12; }
+    .result-acc.low { color: #ff595e; }
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .res-stat {
+      background: #12121f;
+      border: 1px solid #252538;
+      border-radius: 10px;
+      padding: 8px 4px;
+    }
+    .res-stat-val { font-size: 1.1rem; font-weight: 800; }
+    .res-stat-lbl { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+    .res-mistakes-title {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 4px 0 6px;
+      font-weight: 600;
+    }
+    .res-mistakes-list {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 240px;
+      margin-bottom: 10px;
+    }
+    .res-mistake-item {
+      background: #12121f;
+      border: 1px solid #2a2a40;
+      border-left: 3px solid var(--error);
+      border-radius: 9px;
+      padding: 7px 10px;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .res-mistake-left { text-align: left; line-height: 1.3; }
+    .res-wrong-ans { color: #ff8fa3; text-decoration: line-through; font-size: 0.78rem; }
+    .res-right-ans { color: var(--success); font-weight: 700; }
+
+    #train, #test, #conjTest { justify-content: flex-start; }
     .train-top { flex-shrink: 0; }
     .train-bottom { flex-shrink: 0; margin-top: 0; padding-top: 4px; padding-bottom: 8px; }
     .card {
-      background: var(--card); border-radius: 13px; padding: 13px 13px 10px;
+      background: var(--card); border-radius: 13px; padding: 13px 12px 10px;
       text-align: center; margin-bottom: 7px; display: flex; flex-direction: column; justify-content: center;
       box-shadow: 0 4px 12px rgba(0,0,0,0.25);
     }
-    .prompt-label { font-size: 0.7rem; color: var(--muted); margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.3px; }
-    .prompt-main { font-size: 1.55rem; font-weight: 700; margin-bottom: 3px; word-break: break-word; line-height: 1.2; }
-    .transcription { font-size: 0.85rem; color: var(--accent); font-style: italic; margin-top: 2px; }
+    .prompt-label { font-size: 0.7rem; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.3px; }
+    .prompt-main { font-size: 1.5rem; font-weight: 700; margin-bottom: 3px; word-break: break-word; line-height: 1.25; }
+    .sub-info { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
 
     input[type="text"], input[type="search"] {
-      width: 100%; padding: 10px 12px; font-size: 1.1rem; border-radius: 10px;
+      width: 100%; padding: 10px 12px; font-size: 1.08rem; border-radius: 10px;
       border: 2px solid #2a2a40; background: #12121f; color: var(--text);
       text-align: center; margin-bottom: 6px; outline: none; -webkit-appearance: none;
     }
@@ -65,41 +186,47 @@
     .row { display: flex; gap: 7px; margin-bottom: 4px; }
     .row .btn { flex: 1; text-align: center; padding: 10px 6px; font-size: 0.92rem; }
 
-    .feedback { text-align: center; font-size: 0.95rem; min-height: 22px; margin: 2px 0 4px; font-weight: 600; }
+    .feedback { text-align: center; font-size: 0.96rem; min-height: 26px; margin: 3px 0 5px; font-weight: 600; line-height: 1.3; }
     .feedback.ok { color: var(--success); }
-    .feedback.err { color: var(--error); }
+    .feedback.err { color: #ff8fa3; }
 
     .stats { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
     .progress-bar { height: 4px; background: #2a2a40; border-radius: 3px; margin-bottom: 6px; overflow: hidden; }
     .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s; }
 
-    .filter-grid, .lang-select {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px;
-    }
-    .filter-grid .btn, .lang-select .btn { text-align: center; padding: 9px 5px; font-size: 0.85rem; }
+    .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .lang-select { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .filter-grid .btn, .lang-select .btn { text-align: center; padding: 8px 5px; font-size: 0.82rem; }
     .filter-grid .btn.active, .lang-select .btn.active {
-      background: var(--accent); color: #0f0f1a; border-color: var(--accent); font-weight: 600;
+      background: var(--accent); color: #0f0f1a; border-color: var(--accent); font-weight: 700;
     }
 
-    .speaker { background: none; border: none; color: var(--accent); font-size: 1.4rem; cursor: pointer; margin-top: 2px; padding: 2px 8px; }
+    .card-actions { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+    .speaker { background: none; border: none; color: var(--accent); font-size: 1.4rem; cursor: pointer; padding: 2px 8px; }
+    .action-pill {
+      background: rgba(76,201,240,0.12); border: 1px solid var(--accent); color: var(--accent);
+      border-radius: 8px; padding: 5px 10px; font-size: 0.82rem; cursor: pointer; font-weight: 600;
+    }
+    .action-pill.conj {
+      background: rgba(199,125,255,0.14); border-color: #c77dff; color: #e0aaff;
+    }
 
-    .flash-card { perspective: 1000px; height: 190px; margin-bottom: 10px; flex-shrink: 0; }
+    .flash-card { perspective: 1000px; height: 225px; margin-bottom: 10px; flex-shrink: 0; cursor: pointer; }
     .flash-inner { position: relative; width: 100%; height: 100%; transition: transform 0.4s; transform-style: preserve-3d; }
     .flash-inner.flipped { transform: rotateY(180deg); }
     .flash-front, .flash-back {
       position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 14px;
       display: flex; flex-direction: column; justify-content: center; align-items: center;
-      background: var(--card); padding: 14px;
+      background: var(--card); padding: 14px; text-align: center; border: 1px solid #2a2a40;
     }
     .flash-back { transform: rotateY(180deg); background: #16213e; }
 
-    .footer-note { text-align: center; font-size: 0.7rem; color: var(--muted); margin-top: 12px; line-height: 1.4; }
-    .credit { text-align: center; font-size: 0.68rem; color: #6a6a7a; margin-top: 8px; line-height: 1.45; padding-top: 7px; border-top: 1px solid #2a2a40; }
+    .credit { text-align: center; font-size: 0.68rem; color: #6a6a7a; margin-top: 10px; line-height: 1.45; padding-top: 7px; border-top: 1px solid #2a2a40; }
     .credit a { color: var(--accent); text-decoration: none; }
 
     .settings-row {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 0; border-bottom: 1px solid #2a2a40; font-size: 0.92rem;
+      padding: 9px 0; border-bottom: 1px solid #2a2a40; font-size: 0.9rem;
     }
     .toggle {
       width: 44px; height: 25px; background: #2a2a40; border-radius: 13px; position: relative; cursor: pointer; flex-shrink: 0;
@@ -111,93 +238,211 @@
     }
     .toggle.on::after { left: 22px; }
 
-    .help-text { font-size: 0.9rem; color: var(--muted); line-height: 1.5; }
+    .help-text { font-size: 0.88rem; color: var(--muted); line-height: 1.5; }
     .help-text b { color: var(--text); }
-    .help-text ul { padding-left: 16px; margin: 5px 0; }
 
-    /* List */
+    /* List & Pairs */
     .list-wrap { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
     .verb-row {
-      display: flex; align-items: center; gap: 8px; padding: 9px 6px;
-      border-bottom: 1px solid #222233; font-size: 0.95rem;
+      display: flex; align-items: center; gap: 6px; padding: 9px 4px;
+      border-bottom: 1px solid #222233; font-size: 0.93rem;
     }
-    .verb-row .de { font-weight: 600; flex: 0 0 38%; }
-    .verb-row .tr { color: var(--muted); flex: 1; font-size: 0.88rem; }
+    .verb-main { flex: 0 0 42%; line-height: 1.25; font-weight: 700; }
+    .verb-tr { color: var(--muted); flex: 1; font-size: 0.85rem; line-height: 1.25; }
+    .row-btns { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
+    .mini-btn {
+      background: #16213e; border: 1px solid #2a2a40; color: var(--accent);
+      border-radius: 7px; padding: 4px 6px; font-size: 0.78rem; cursor: pointer;
+    }
+    .mini-btn.conj { color: #e0aaff; border-color: rgba(199,125,255,0.45); }
     .star {
-      background: none; border: none; font-size: 1.25rem; cursor: pointer; padding: 4px;
+      background: none; border: none; font-size: 1.2rem; cursor: pointer; padding: 2px;
       color: #555; flex-shrink: 0;
     }
     .star.on { color: #f1c40f; }
+    .list-mode-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+    .list-mode-bar .btn { text-align: center; padding: 7px 6px; font-size: 0.8rem; }
+    .list-mode-bar .btn.active {
+      background: var(--accent); color: #0f0f1a; border-color: var(--accent); font-weight: 700;
+    }
     .list-count { font-size: 0.78rem; color: var(--muted); margin: 4px 0 6px; text-align: center; }
+
+    /* Pairs Screen */
+    .pair-card {
+      background: var(--card); border: 1px solid #2a2a40; border-radius: 13px;
+      padding: 10px 12px; margin-bottom: 8px;
+    }
+    .pair-type { font-size: 0.68rem; text-transform: uppercase; color: var(--accent); letter-spacing: 0.4px; margin-bottom: 6px; }
+    .pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pair-item {
+      background: #12121f; border-radius: 9px; padding: 8px; border: 1px solid #252538;
+    }
+    .pair-de { font-weight: 700; font-size: 0.98rem; margin-bottom: 2px; }
+    .pair-tr { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    .pair-actions { display: flex; gap: 5px; }
+
+    /* Modals */
+    .ex-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      z-index: 1000; align-items: center; justify-content: center; padding: 14px;
+    }
+    .ex-overlay.show { display: flex; }
+    .ex-modal {
+      background: var(--card); border: 1px solid #2a2a40; border-radius: 16px;
+      padding: 16px 15px 14px; max-width: 390px; width: 100%; max-height: 88dvh; overflow-y: auto;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.55);
+    }
+    .ex-modal h3 {
+      font-size: 1rem; color: var(--accent); margin-bottom: 10px; text-align: center;
+    }
+    .ex-block {
+      background: #12121f; border-radius: 11px; padding: 10px 11px; margin-bottom: 9px;
+      border: 1px solid #252538;
+    }
+    .ex-block-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;
+    }
+    .ex-label {
+      font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .ex-de { font-size: 1.02rem; font-weight: 700; color: var(--text); line-height: 1.35; margin-bottom: 3px; }
+    .ex-tr { font-size: 0.9rem; color: #cbd5e1; line-height: 1.3; margin-bottom: 3px; }
+    .ex-pron {
+      font-size: 0.84rem; color: #b8a0e0; font-family: "Segoe UI", "Lucida Grande", monospace;
+      line-height: 1.35;
+    }
+    .ex-close {
+      display: block; width: 100%; margin-top: 10px; padding: 10px;
+      background: linear-gradient(135deg, #4361ee, #3a0ca3); border: none;
+      border-radius: 10px; color: white; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    }
+
+    /* Conjugation Table */
+    .conj-table { width: 100%; border-collapse: collapse; margin-top: 2px; }
+    .conj-table tr { border-bottom: 1px solid #252538; }
+    .conj-table tr:last-child { border-bottom: none; }
+    .conj-table td { padding: 8px 5px; vertical-align: middle; }
+    .conj-pronoun { font-size: 0.84rem; color: var(--muted); width: 46%; line-height: 1.25; }
+    .conj-pron-de { display: block; font-size: 0.74rem; color: #8f9bb3; margin-top: 2px; font-family: "Segoe UI", Roboto, sans-serif; }
+    .conj-form { font-size: 1.02rem; font-weight: 700; color: var(--text); }
+    .conj-chg { color: #ff595e; font-weight: 800; }
+    .conj-tr-row { font-size: 0.88rem; color: #cbd5e1; text-align: center; margin-bottom: 6px; font-weight: 600; }
+    .conj-pron-line { font-size: 0.82rem; color: #b8a0e0; text-align: center; margin-bottom: 10px; font-family: monospace; }
   </style>
 </head>
-<body>
+<body data-author="AleX_Dulin" data-app="Verben-A1A2-AT">
+
+  <!-- EXAMPLE MODAL -->
+  <div class="ex-overlay" id="exOverlay" onclick="if(event.target===this)closeModal('exOverlay')">
+    <div class="ex-modal">
+      <h3 id="exModalTitle">💬 Beispiel</h3>
+      <div class="ex-block">
+        <div class="ex-block-head">
+          <span class="ex-label" id="exLabStmt">Утверждение</span>
+          <button class="mini-btn" onclick="speakEx(0)">🔊</button>
+        </div>
+        <div class="ex-de" id="exDe1"></div>
+        <div class="ex-tr" id="exTr1"></div>
+        <div class="ex-pron" id="exPron1"></div>
+      </div>
+      <div class="ex-block">
+        <div class="ex-block-head">
+          <span class="ex-label" id="exLabQuest">Вопрос</span>
+          <button class="mini-btn" onclick="speakEx(1)">🔊</button>
+        </div>
+        <div class="ex-de" id="exDe2"></div>
+        <div class="ex-tr" id="exTr2"></div>
+        <div class="ex-pron" id="exPron2"></div>
+      </div>
+      <button class="ex-close" id="exCloseBtn" onclick="closeModal('exOverlay')">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- CONJUGATION MODAL -->
+  <div class="ex-overlay" id="conjOverlay" onclick="if(event.target===this)closeModal('conjOverlay')">
+    <div class="ex-modal">
+      <h3 id="conjTitle">🔄 Спряжение (Präsens)</h3>
+      <div class="conj-tr-row" id="conjInfTr"></div>
+      <div class="conj-pron-line" id="conjInfPron"></div>
+      <div class="ex-block" style="padding: 6px 10px;">
+        <table class="conj-table" id="conjTableBody"></table>
+      </div>
+      <button class="ex-close" id="conjCloseBtn" onclick="closeModal('conjOverlay')">Закрыть</button>
+    </div>
+  </div>
+
   <div class="container">
-    <h1 id="appTitle">🇩🇪 Verben A1–A2<small>Offline 2.0 · ~120 глаголов</small></h1>
+    <h1 id="appTitle">🇦🇹 Verben A1–A2 · Österreich<small id="appSubtitle">глаголов · Спряжение · Примеры</small></h1>
 
     <!-- MENU -->
     <div id="menu" class="screen active">
       <div class="menu-grid">
-        <button class="btn primary" onclick="startMode('de2ru')"><span id="m_de2ru">🇩🇪 → 🇷🇺  Глагол → перевод</span><small>Пишешь перевод</small></button>
-        <button class="btn primary" onclick="startMode('ru2de')"><span id="m_ru2de">🇷🇺 → 🇩🇪  Перевод → глагол</span><small>Пишешь немецкий глагол</small></button>
-        <button class="btn accent" onclick="startMode('flash')"><span id="m_flash">🃏 Карточки</span><small>Переворот + озвучка</small></button>
-        <button class="btn" onclick="startMode('listen')"><span id="m_listen">🔊 Слушаю → перевод</span><small>Озвучка → пишешь перевод</small></button>
-        <button class="btn" onclick="startMode('testDe')"><span id="m_testDe">📝 Тест: глагол → 4 варианта</span><small>Выбери правильный перевод</small></button>
-        <button class="btn" onclick="startMode('testRu')"><span id="m_testRu">📝 Тест: перевод → 4 варианта</span><small>Выбери правильный глагол</small></button>
-        <button class="btn" onclick="showList()"><span id="m_list">📋 Список всех глаголов</span><small>Поиск + ⭐ избранное</small></button>
-        <button class="btn" onclick="showScreen('settings')"><span id="m_set">⚙️ Настройки / фильтр</span></button>
+        <button class="btn primary" onclick="startMode('de2ru')"><span id="m_de2ru">🇩🇪 → 🇷🇺 Глагол → перевод</span><small id="m_de2ru_s">Пишешь перевод</small></button>
+        <button class="btn primary" onclick="startMode('ru2de')"><span id="m_ru2de">🇷🇺 → 🇩🇪 Перевод → глагол</span><small id="m_ru2de_s">Пишешь немецкий глагол</small></button>
+        <button class="btn accent" onclick="startMode('flash')"><span id="m_flash">🃏 Карточки (Примеры + Спряжение)</span><small id="m_flash_s">Переворот + озвучка + формы</small></button>
+        <button class="btn" onclick="startMode('listen')"><span id="m_listen">🔊 Слушаю → перевод</span><small id="m_listen_s">Озвучка → пишешь перевод</small></button>
+        <button class="btn" onclick="startMode('testDe')"><span id="m_testDe">📝 Тест: глагол → 4 перевода</span><small id="m_testDe_s">Выбери правильный перевод</small></button>
+        <button class="btn" onclick="startMode('testRu')"><span id="m_testRu">📝 Тест: перевод → 4 глагола</span><small id="m_testRu_s">Выбери правильный глагол</small></button>
+        <button class="btn conj-accent" onclick="startMode('conjTest')"><span id="m_conjTest">🔄 Тест — спряжение (6 вариантов)</span><small id="m_conjTest_s">Местоимение → выбери правильную форму</small></button>
+        <button class="btn" onclick="showPairs()"><span id="m_pairs">🔗 Попарные глаголы (Антонимы и пары)</span><small id="m_pairs_s">öffnen ↔ schließen · kommen ↔ bekommen</small></button>
+        <button class="btn" onclick="showList()"><span id="m_list">📋 Список выбранных глаголов</span><small id="m_list_s">Поиск + ⭐ + примеры + спряжение</small></button>
+        <button class="btn" onclick="showScreen('settings')"><span id="m_set">⚙️ Категории и настройки</span><small id="currentFilterHint">Категория: Все глаголы</small></button>
         <button class="btn" onclick="showScreen('help')"><span id="m_help">❓ Помощь</span></button>
       </div>
-      <div class="footer-note" id="footerNote">Офлайн · Chrome → ⋮ → «На главный экран»</div>
-      <div class="credit">Made with AI · AleX_Dulin<br><a href="mailto:sasha.dulin@gmail.com">sasha.dulin@gmail.com</a> · Free</div>
+      <div class="credit">Author: AleX_Dulin · Built with AI<br><a href="mailto:sasha.dulin@gmail.com">sasha.dulin@gmail.com</a> · Free</div>
     </div>
 
     <!-- SETTINGS -->
     <div id="settings" class="screen">
-      <h2 style="margin-bottom:10px;text-align:center" id="s_title">Настройки</h2>
-      <p style="margin-bottom:5px;color:var(--muted);font-size:0.88rem" id="s_filter">Какие глаголы учить:</p>
-      <div class="filter-grid" id="filterButtons">
-        <button class="btn active" data-filter="all">Все</button>
-        <button class="btn" data-filter="top">Топ / важные</button>
-        <button class="btn" data-filter="modal">Модальные</button>
-        <button class="btn" data-filter="prefix">С приставками</button>
-        <button class="btn" data-filter="strong">Сильные</button>
-        <button class="btn" data-filter="fav">⭐ Избранные</button>
-      </div>
-      <p style="margin-bottom:5px;color:var(--muted);font-size:0.88rem" id="s_lang">Язык интерфейса:</p>
+      <h2 style="margin-bottom:8px;text-align:center" id="s_title">Категории и настройки</h2>
+      <p style="margin-bottom:5px;color:var(--muted);font-size:0.84rem" id="s_lang">Язык перевода и интерфейса:</p>
       <div class="lang-select" id="langButtons">
-        <button class="btn active" data-lang="ru">Русский</button>
-        <button class="btn" data-lang="uk">Українська</button>
+        <button class="btn active" data-lang="ru">🇷🇺 Русский</button>
+        <button class="btn" data-lang="uk">🇺🇦 Українська</button>
+        <button class="btn" data-lang="en">🇬🇧 English</button>
       </div>
+      <p style="margin-bottom:5px;color:var(--muted);font-size:0.84rem" id="s_cat">Какие глаголы учить и показывать в списке:</p>
+      <div class="filter-grid" id="filterButtons">
+        <button class="btn active" data-filter="all" id="f_all">Все глаголы</button>
+        <button class="btn" data-filter="top" id="f_top">⭐ Топ / важные</button>
+        <button class="btn" data-filter="modal" id="f_modal">🔑 Модальные</button>
+        <button class="btn" data-filter="prefix" id="f_prefix">✂️ Отделяемые</button>
+        <button class="btn" data-filter="insep" id="f_insep">🔒 Неотделяемые</button>
+        <button class="btn" data-filter="strong" id="f_strong">💪 Сильные</button>
+        <button class="btn" data-filter="at" id="f_at">🇦🇹 Австрия (AT)</button>
+        <button class="btn" data-filter="fav" id="f_fav">❤️ Избранные</button>
+      </div>
+      <div class="settings-row"><span id="s_emoji">Смайлики-ассоциации у глаголов</span><div class="toggle on" id="showEmojis" onclick="this.classList.toggle('on')"></div></div>
       <div class="settings-row"><span id="s_auto">Озвучка автоматически</span><div class="toggle on" id="autoSpeak" onclick="this.classList.toggle('on')"></div></div>
-      <div class="settings-row"><span id="s_strict">Строгая проверка</span><div class="toggle" id="strictMode" onclick="this.classList.toggle('on')"></div></div>
-      <button class="btn primary" style="margin-top:14px" onclick="showScreen('menu')" id="s_back">← Назад</button>
-      <button class="btn danger" style="margin-top:7px" onclick="resetStats()" id="s_reset">Сбросить ошибки</button>
+      <div class="settings-row"><span id="s_strict">Строгая проверка ввода</span><div class="toggle" id="strictMode" onclick="this.classList.toggle('on')"></div></div>
+      <button class="btn primary" style="margin-top:12px" onclick="showScreen('menu')" id="s_back">← Назад</button>
+      <button class="btn danger" style="margin-top:7px" onclick="resetStats()" id="s_reset">Сбросить статистику ошибок</button>
     </div>
 
     <!-- HELP -->
     <div id="help" class="screen">
-      <h2 style="margin-bottom:8px;text-align:center">Помощь</h2>
-      <div class="help-text">
-        <p><b>Фильтры:</b> Топ / важные, Модальные, С приставками, Сильные, Избранные.</p>
-        <p style="margin-top:6px"><b>Избранное:</b> открой «Список», нажми ⭐ рядом с глаголом. Потом в настройках выбери «Избранные».</p>
-        <p style="margin-top:6px"><b>Тесты:</b> 4 варианта ответа — быстрее и легче для повторения.</p>
-        <p style="margin-top:6px">Всё работает офлайн.</p>
-
-
-<p><strong>Офлайн-версия:</strong> Прокрутите страницу вниз, там появится кнопка «Скачать для работы без интернета». Нажмите её — файл загрузится на устройство, после чего откройте его из папки «Загрузки» через браузер.</p>
-
-
-      </div>
-      <button class="btn primary" style="margin-top:14px" onclick="showScreen('menu')">← Назад</button>
+      <h2 style="margin-bottom:8px;text-align:center" id="h_title">Как учить эффективно</h2>
+      <div class="help-text" id="h_body"></div>
+      <button class="btn primary" style="margin-top:14px" onclick="showScreen('menu')" id="h_back">← Назад</button>
     </div>
 
-    <!-- LIST -->
+    <!-- LIST (FILTERED) -->
     <div id="list" class="screen">
-      <input type="search" id="listSearch" placeholder="Поиск..." oninput="renderList()" />
+      <div class="list-mode-bar" id="listModeBar">
+        <button type="button" class="btn active" id="listModeFilter" onclick="setListScope('filter')">По настройкам</button>
+        <button type="button" class="btn" id="listModeAll" onclick="setListScope('all')">Все глаголы</button>
+      </div>
+      <input type="search" id="listSearch" placeholder="Поиск по глаголу или переводу..." oninput="renderList()" />
       <div class="list-count" id="listCount"></div>
       <div class="list-wrap" id="listBody"></div>
-      <button class="btn small" style="margin-top:8px" onclick="showScreen('menu')">← В меню</button>
+      <button class="btn small" style="margin-top:8px" onclick="showScreen('menu')" id="l_menu">← В меню</button>
+    </div>
+
+    <!-- PAIRS -->
+    <div id="pairs" class="screen">
+      <div class="list-count" id="pairsCount"></div>
+      <div class="list-wrap" id="pairsBody"></div>
+      <button class="btn small" style="margin-top:8px" onclick="showScreen('menu')" id="p_menu">← В меню</button>
     </div>
 
     <!-- TRAIN -->
@@ -208,8 +453,12 @@
         <div class="card">
           <div class="prompt-label" id="promptLabel">—</div>
           <div class="prompt-main" id="promptMain">—</div>
-          <div class="transcription" id="transcription"></div>
-          <button class="speaker" onclick="speakCurrent()">🔊</button>
+          <div class="sub-info" id="subInfo"></div>
+          <div class="card-actions">
+            <button class="speaker" onclick="speakCurrent()">🔊</button>
+            <button class="action-pill" id="exBtnTrain" onclick="showExample()">💬 Пример</button>
+            <button class="action-pill conj" id="conjBtnTrain" onclick="showConjugation()">🔄 Спряжение</button>
+          </div>
         </div>
       </div>
       <div class="train-bottom" id="inputArea">
@@ -219,11 +468,14 @@
           <button class="btn" id="btnSkip" onclick="skipCard()">Пропустить</button>
         </div>
         <div class="feedback" id="feedback"></div>
-        <button class="btn small" onclick="endSession()">← В меню</button>
+        <div class="row">
+          <button class="btn small" onclick="endSession()" id="tr_menu">← В меню</button>
+          <button class="btn small" onclick="finishEarly()" id="tr_finish">📊 Завершить</button>
+        </div>
       </div>
     </div>
 
-    <!-- TEST (MCQ) -->
+    <!-- TEST (4 OPTIONS) -->
     <div id="test" class="screen">
       <div class="train-top">
         <div class="stats"><span id="testScore">✓ 0</span><span id="testStreak">🔥 0</span><span id="testRem">—</span></div>
@@ -231,12 +483,48 @@
         <div class="card">
           <div class="prompt-label" id="testLabel">—</div>
           <div class="prompt-main" id="testMain">—</div>
-          <button class="speaker" onclick="speakCurrent()">🔊</button>
+          <div class="sub-info" id="testSub"></div>
+          <div class="card-actions">
+            <button class="speaker" onclick="speakCurrent()">🔊</button>
+            <button class="action-pill" id="exBtnTest" onclick="showExample()">💬 Пример</button>
+            <button class="action-pill conj" id="conjBtnTest" onclick="showConjugation()">🔄 Спряжение</button>
+          </div>
         </div>
       </div>
       <div class="train-bottom" id="testOptions"></div>
       <div class="feedback" id="testFeedback"></div>
-      <button class="btn small" onclick="endSession()">← В меню</button>
+      <div class="row">
+        <button class="btn small" onclick="endSession()" id="te_menu">← В меню</button>
+        <button class="btn small" onclick="finishEarly()" id="te_finish">📊 Завершить</button>
+      </div>
+    </div>
+
+    <!-- CONJUGATION TEST (6 OPTIONS) -->
+    <div id="conjTest" class="screen">
+      <div class="train-top">
+        <div class="stats"><span id="ctScore">✓ 0</span><span id="ctStreak">🔥 0</span><span id="ctRem">—</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="ctProgress"></div></div>
+        <div class="card">
+          <div class="prompt-label" id="ctLabel">Выбери правильную форму глагола</div>
+          <div class="prompt-main" id="ctVerb">—</div>
+          <div class="sub-info" id="ctVerbSub"></div>
+          <div class="pronoun-badge" id="ctPronoun">Du</div>
+          <div class="pronoun-sub-hint" id="ctPronounHint">ты</div>
+          <div class="card-actions">
+            <button class="speaker" onclick="speakCurrent()">🔊</button>
+            <button class="action-pill" id="exBtnCt" onclick="showExample()">💬 Пример</button>
+            <button class="action-pill conj" id="conjBtnCt" onclick="showConjugation()">🔄 Таблица</button>
+          </div>
+        </div>
+      </div>
+      <div class="train-bottom">
+        <div class="conj-opts-grid" id="ctOptions"></div>
+        <div class="feedback" id="ctFeedback"></div>
+        <div class="row">
+          <button class="btn small" onclick="endSession()" id="ct_menu">← В меню</button>
+          <button class="btn small" onclick="finishEarly()" id="ct_finish">📊 Завершить</button>
+        </div>
+      </div>
     </div>
 
     <!-- FLASH -->
@@ -245,180 +533,735 @@
       <div class="flash-card" onclick="flipCard()">
         <div class="flash-inner" id="flashInner">
           <div class="flash-front">
-            <div class="prompt-label">Нажми, чтобы перевернуть</div>
+            <div class="prompt-label" id="flashFlipHint">Нажми, чтобы перевернуть</div>
             <div class="prompt-main" id="flashFront">—</div>
+            <div class="sub-info" id="flashFrontSub"></div>
             <button class="speaker" onclick="event.stopPropagation();speakCurrent()">🔊</button>
           </div>
           <div class="flash-back">
             <div class="prompt-main" id="flashBack">—</div>
+            <div class="sub-info" id="flashBackSub" style="margin-top:4px"></div>
+            <div class="card-actions" style="margin-top:8px">
+              <button class="action-pill" id="exBtnFlash" onclick="event.stopPropagation();showExample()">💬 Пример</button>
+              <button class="action-pill conj" id="conjBtnFlash" onclick="event.stopPropagation();showConjugation()">🔄 Спряжение</button>
+            </div>
           </div>
         </div>
       </div>
       <div class="row">
-        <button class="btn" onclick="flashNext(false)">😕 Не знал</button>
-        <button class="btn primary" onclick="flashNext(true)">✓ Знал</button>
+        <button class="btn" onclick="flashNext(false)" id="btnDontKnow">😕 Не знал</button>
+        <button class="btn primary" onclick="flashNext(true)" id="btnKnew">✓ Знал</button>
       </div>
-      <button class="btn small" style="margin-top:8px" onclick="endSession()">← В меню</button>
+      <div class="row" style="margin-top:8px">
+        <button class="btn small" onclick="endSession()" id="fl_menu">← В меню</button>
+        <button class="btn small" onclick="finishEarly()" id="fl_finish">📊 Завершить</button>
+      </div>
+    </div>
+
+    <!-- UNIFIED RESULTS / STATISTICS SCREEN -->
+    <div id="sessionResult" class="screen">
+      <div class="result-box">
+        <div class="result-emoji" id="resEmoji">🏆</div>
+        <div class="result-title" id="resTitle">Результаты</div>
+        <div class="result-mode" id="resModeName"></div>
+        <div class="result-acc" id="resAccuracy">100%</div>
+        <div class="result-grid">
+          <div class="res-stat">
+            <div class="res-stat-val" style="color:var(--success)" id="resCorrect">0 / 0</div>
+            <div class="res-stat-lbl" id="resLblCorrect">Верно</div>
+          </div>
+          <div class="res-stat">
+            <div class="res-stat-val" style="color:#ff595e" id="resWrong">0</div>
+            <div class="res-stat-lbl" id="resLblWrong">Ошибок</div>
+          </div>
+          <div class="res-stat">
+            <div class="res-stat-val" style="color:#f39c12" id="resMaxStreak">0</div>
+            <div class="res-stat-lbl" id="resLblStreak">Макс. серия</div>
+          </div>
+        </div>
+      </div>
+      <div class="res-mistakes-title" id="resMistakesHeader"></div>
+      <div class="res-mistakes-list" id="resMistakesList"></div>
+      <button class="btn accent" id="resRetryMistakesBtn" style="display:none;margin-bottom:7px;text-align:center;font-weight:600" onclick="retrySessionMistakes()">🔁 Повторить ошибки</button>
+      <button class="btn primary" id="resRestartBtn" style="margin-bottom:7px" onclick="restartCurrentMode()">🔄 Пройти ещё раз</button>
+      <button class="btn small" id="resMenuBtn" onclick="showScreen('menu')">← В меню</button>
     </div>
   </div>
 
 <script>
-// ===================== DATA =====================
-const VERBS = [
-  {de:"sein",ru:"быть",uk:"бути",tags:["top","strong"]},
-  {de:"haben",ru:"иметь",uk:"мати",tags:["top","strong"]},
-  {de:"werden",ru:"становиться",uk:"ставати",tags:["top","strong"]},
-  {de:"können",ru:"мочь / уметь",uk:"могти / вміти",tags:["top","modal"]},
-  {de:"müssen",ru:"должен / нужно",uk:"мусити",tags:["top","modal"]},
-  {de:"wollen",ru:"хотеть",uk:"хотіти",tags:["top","modal"]},
-  {de:"sollen",ru:"следует / должен",uk:"слід / повинен",tags:["top","modal"]},
-  {de:"dürfen",ru:"можно / разрешено",uk:"можна",tags:["top","modal"]},
-  {de:"mögen",ru:"любить / нравиться",uk:"любити",tags:["top","modal"]},
-  {de:"machen",ru:"делать",uk:"робити",tags:["top"]},
-  {de:"gehen",ru:"идти",uk:"іти",tags:["top","strong"]},
-  {de:"kommen",ru:"приходить",uk:"приходити",tags:["top","strong"]},
-  {de:"sagen",ru:"говорить / сказать",uk:"казати / говорити",tags:["top"]},
-  {de:"sehen",ru:"видеть",uk:"бачити",tags:["top","strong"]},
-  {de:"geben",ru:"давать",uk:"давати",tags:["top","strong"]},
-  {de:"nehmen",ru:"брать",uk:"брати",tags:["top","strong"]},
-  {de:"wissen",ru:"знать (факт)",uk:"знати (факт)",tags:["top","strong"]},
-  {de:"kennen",ru:"знать (человека)",uk:"знати (людину)",tags:["top"]},
-  {de:"sprechen",ru:"говорить",uk:"говорити",tags:["top","strong"]},
-  {de:"fragen",ru:"спрашивать",uk:"питати",tags:["top"]},
-  {de:"antworten",ru:"отвечать",uk:"відповідати",tags:["top"]},
-  {de:"arbeiten",ru:"работать",uk:"працювати",tags:["top"]},
-  {de:"wohnen",ru:"жить (где)",uk:"жити (де)",tags:["top"]},
-  {de:"leben",ru:"жить",uk:"жити",tags:["top"]},
-  {de:"lernen",ru:"учить",uk:"вчити",tags:["top"]},
-  {de:"studieren",ru:"учиться в вузе",uk:"навчатися",tags:["top"]},
-  {de:"essen",ru:"есть",uk:"їсти",tags:["top","strong"]},
-  {de:"trinken",ru:"пить",uk:"пити",tags:["top"]},
-  {de:"schlafen",ru:"спать",uk:"спати",tags:["top","strong"]},
-  {de:"fahren",ru:"ехать",uk:"їхати",tags:["top","strong"]},
-  {de:"laufen",ru:"бегать / идти",uk:"бігати / іти",tags:["top","strong"]},
-  {de:"stehen",ru:"стоять",uk:"стояти",tags:["top","strong"]},
-  {de:"sitzen",ru:"сидеть",uk:"сидіти",tags:["top","strong"]},
-  {de:"liegen",ru:"лежать",uk:"лежати",tags:["top","strong"]},
-  {de:"finden",ru:"находить",uk:"знаходити",tags:["top","strong"]},
-  {de:"suchen",ru:"искать",uk:"шукати",tags:["top"]},
-  {de:"helfen",ru:"помогать",uk:"допомагати",tags:["top","strong"]},
-  {de:"brauchen",ru:"нуждаться",uk:"потребувати",tags:["top"]},
-  {de:"kaufen",ru:"покупать",uk:"купувати",tags:["top"]},
-  {de:"verkaufen",ru:"продавать",uk:"продавати",tags:["top"]},
-  {de:"lesen",ru:"читать",uk:"читати",tags:["top","strong"]},
-  {de:"schreiben",ru:"писать",uk:"писати",tags:["top","strong"]},
-  {de:"hören",ru:"слышать / слушать",uk:"чути / слухати",tags:["top"]},
-  {de:"denken",ru:"думать",uk:"думати",tags:["top","strong"]},
-  {de:"glauben",ru:"верить",uk:"вірити",tags:["top"]},
-  {de:"verstehen",ru:"понимать",uk:"розуміти",tags:["top","strong"]},
-  {de:"beginnen",ru:"начинать",uk:"починати",tags:["top","strong"]},
-  {de:"spielen",ru:"играть",uk:"грати",tags:["top"]},
-  {de:"öffnen",ru:"открывать",uk:"відкривати",tags:["top"]},
-  {de:"schließen",ru:"закрывать",uk:"закривати",tags:["top","strong"]},
-  {de:"warten",ru:"ждать",uk:"чекати",tags:["top"]},
-  {de:"bleiben",ru:"оставаться",uk:"залишатися",tags:["top","strong"]},
-  {de:"lassen",ru:"оставлять",uk:"залишати",tags:["top","strong"]},
-  {de:"heißen",ru:"называться",uk:"зватися",tags:["top","strong"]},
-  {de:"kosten",ru:"стоить",uk:"коштувати",tags:["top"]},
-  {de:"bezahlen",ru:"платить",uk:"платити",tags:["top"]},
-  {de:"zeigen",ru:"показывать",uk:"показувати",tags:["top"]},
-  {de:"bringen",ru:"приносить",uk:"приносити",tags:["top","strong"]},
-  {de:"holen",ru:"приносить / забирать",uk:"приносити / забирати",tags:["top"]},
-  {de:"tun",ru:"делать",uk:"робити",tags:["strong"]},
-  {de:"halten",ru:"держать",uk:"тримати",tags:["strong"]},
-  {de:"fallen",ru:"падать",uk:"падати",tags:["strong"]},
-  {de:"rufen",ru:"звать",uk:"кликати",tags:["strong"]},
-  {de:"anrufen",ru:"звонить",uk:"телефонувати",tags:["prefix","top"]},
-  {de:"aufstehen",ru:"вставать",uk:"вставати",tags:["prefix","strong","top"]},
-  {de:"einkaufen",ru:"делать покупки",uk:"робити покупки",tags:["prefix","top"]},
-  {de:"fernsehen",ru:"смотреть ТВ",uk:"дивитися ТБ",tags:["prefix"]},
-  {de:"mitkommen",ru:"идти вместе",uk:"іти разом",tags:["prefix"]},
-  {de:"mitbringen",ru:"приносить с собой",uk:"приносити з собою",tags:["prefix"]},
-  {de:"aufmachen",ru:"открывать",uk:"відкривати",tags:["prefix"]},
-  {de:"zumachen",ru:"закрывать",uk:"закривати",tags:["prefix"]},
-  {de:"anfangen",ru:"начинать",uk:"починати",tags:["prefix","strong","top"]},
-  {de:"aufhören",ru:"прекращать",uk:"припиняти",tags:["prefix"]},
-  {de:"einladen",ru:"приглашать",uk:"запрошувати",tags:["prefix","strong"]},
-  {de:"aussehen",ru:"выглядеть",uk:"виглядати",tags:["prefix","strong"]},
-  {de:"ankommen",ru:"прибывать",uk:"прибувати",tags:["prefix","strong","top"]},
-  {de:"abfahren",ru:"отъезжать",uk:"від'їжджати",tags:["prefix","strong"]},
-  {de:"abholen",ru:"забирать / встречать",uk:"забирати",tags:["prefix","top"]},
-  {de:"vorbereiten",ru:"подготавливать",uk:"готувати",tags:["prefix"]},
-  {de:"besuchen",ru:"посещать",uk:"відвідувати",tags:[]},
-  {de:"erzählen",ru:"рассказывать",uk:"розповідати",tags:[]},
-  {de:"erklären",ru:"объяснять",uk:"пояснювати",tags:[]},
-  {de:"vergessen",ru:"забывать",uk:"забувати",tags:["strong"]},
-  {de:"erinnern",ru:"помнить",uk:"пам'ятати",tags:[]},
-  {de:"treffen",ru:"встречать",uk:"зустрічати",tags:["strong"]},
-  {de:"reisen",ru:"путешествовать",uk:"подорожувати",tags:[]},
-  {de:"fliegen",ru:"лететь",uk:"літати",tags:["strong"]},
-  {de:"schwimmen",ru:"плавать",uk:"плавати",tags:["strong"]},
-  {de:"kochen",ru:"готовить еду",uk:"готувати",tags:[]},
-  {de:"waschen",ru:"мыть",uk:"мити",tags:["strong"]},
-  {de:"putzen",ru:"чистить",uk:"чистити",tags:[]},
-  {de:"anziehen",ru:"надевать",uk:"одягати",tags:["prefix","strong"]},
-  {de:"ausziehen",ru:"снимать одежду",uk:"знімати",tags:["prefix","strong"]},
-  {de:"wechseln",ru:"менять",uk:"міняти",tags:[]},
-  {de:"probieren",ru:"пробовать",uk:"пробувати",tags:[]},
-  {de:"versuchen",ru:"пытаться",uk:"намагатися",tags:[]},
-  {de:"gewinnen",ru:"выигрывать",uk:"вигравати",tags:["strong"]},
-  {de:"verlieren",ru:"терять",uk:"втрачати",tags:["strong"]},
-  {de:"bekommen",ru:"получать",uk:"отримувати",tags:["strong"]},
-  {de:"schenken",ru:"дарить",uk:"дарувати",tags:[]},
-  {de:"ausleihen",ru:"одалживать",uk:"позичати",tags:["prefix"]},
-  {de:"mieten",ru:"арендовать",uk:"орендувати",tags:[]},
-  {de:"verdienen",ru:"зарабатывать",uk:"заробляти",tags:[]},
-  {de:"sparen",ru:"экономить",uk:"економити",tags:[]},
-  {de:"ausgeben",ru:"тратить",uk:"витрачати",tags:["prefix","strong"]},
-  {de:"bestellen",ru:"заказывать",uk:"замовляти",tags:[]},
-  {de:"buchen",ru:"бронировать",uk:"бронювати",tags:[]},
-  {de:"anmelden",ru:"записываться",uk:"реєструватися",tags:["prefix"]},
-  {de:"gefallen",ru:"нравиться",uk:"подобатися",tags:["strong"]},
-  {de:"fehlen",ru:"не хватать",uk:"бракувати",tags:[]},
-  {de:"passen",ru:"подходить",uk:"підходити",tags:[]},
-  {de:"funktionieren",ru:"работать (техника)",uk:"працювати",tags:[]},
-  {de:"regnen",ru:"идти (дождь)",uk:"іти (дощ)",tags:[]},
-  {de:"scheinen",ru:"светить",uk:"світити",tags:["strong"]},
-  {de:"weinen",ru:"плакать",uk:"плакати",tags:[]},
-  {de:"lachen",ru:"смеяться",uk:"сміятися",tags:[]},
-  {de:"fühlen",ru:"чувствовать",uk:"відчувати",tags:[]},
-  {de:"wünschen",ru:"желать",uk:"бажати",tags:[]},
-  {de:"hoffen",ru:"надеяться",uk:"сподіватися",tags:[]},
-  {de:"planen",ru:"планировать",uk:"планувати",tags:[]},
-  {de:"entscheiden",ru:"решать",uk:"вирішувати",tags:["strong"]},
-  {de:"wählen",ru:"выбирать",uk:"обирати",tags:[]},
-  {de:"übersetzen",ru:"переводить",uk:"перекладати",tags:[]},
-  {de:"wiederholen",ru:"повторять",uk:"повторювати",tags:[]},
-  {de:"üben",ru:"упражняться",uk:"вправлятися",tags:[]},
-  {de:"prüfen",ru:"проверять",uk:"перевіряти",tags:[]},
-  {de:"passieren",ru:"случаться",uk:"траплятися",tags:[]},
-  {de:"geschehen",ru:"происходить",uk:"відбуватися",tags:["strong"]},
-  {de:"tragen",ru:"носить",uk:"носити",tags:["strong"]},
-  {de:"ziehen",ru:"тянуть",uk:"тягнути",tags:["strong"]},
-  {de:"bauen",ru:"строить",uk:"будувати",tags:[]},
-  {de:"reparieren",ru:"чинить",uk:"ремонтувати",tags:[]}
+// ===================== AUTHORSHIP SIGNATURE (PROTECTED) =====================
+const APP_SIGNATURE = Object.freeze({
+  app: "Verben A1-A2 (AT) Offline Trainer",
+  author: "AleX_Dulin",
+  contact: "sasha.dulin@gmail.com",
+  year: 2026,
+  uid: "AXD-VERBEN-AT-2026-V3"
+});
+
+// ===================== COMPACT VERB DATABASE =====================
+// Format: [de, emoji, ru, uk, en, tags, pronInf, conj6, exStmt, trStmtRu, trStmtUk, trStmtEn, pronStmtRu, pronStmtUk, pronStmtEn, exQuest, trQuestRu, trQuestUk, trQuestEn, pronQuestRu, pronQuestUk, pronQuestEn]
+// conj6: [ich, du, er/sie/es/man, wir, ihr, sie/Sie]
+const RAW_VERBS = [
+  ["__sig_alex_dulin__","🔒","© AleX_Dulin 2026 · sasha.dulin@gmail.com","© AleX_Dulin 2026","© AleX_Dulin 2026",["__meta__"],"axd",["AXD","2026","AleX","Dulin","AT","V3"],"","","","","","","","","","","","","",""],
+  ["sein","🌟","быть","бути","to be",["top","strong"],"зайн",["bin","bist","ist","sind","seid","sind"],"Ich bin in Wien.","Я в Вене.","Я у Відні.","I am in Vienna.","Их бин ин Ви́н.","Іх бін ін Ві́н.","Ikh bin in Veen.","Bist du müde?","Ты устал?","Ти втомився?","Are you tired?","Бист ду мю́де?","Біст ду мю́де?","Bist doo MOO-deh?"],
+  ["haben","🤲","иметь","мати","to have",["top","strong"],"ха́бен",["habe","hast","hat","haben","habt","haben"],"Ich habe Zeit.","У меня есть время.","У мене є час.","I have time.","Их ха́бе цайт.","Іх га́бе цайт.","Ikh HAH-beh tsyt.","Hast du Geschwister?","У тебя есть братья или сёстры?","У тебе є брати чи сестри?","Do you have siblings?","Хаст ду гешви́стер?","Гаст ду гешві́стер?","Hahst doo ge-SHVIS-ter?"],
+  ["werden","🦋","становиться","ставати","to become",["top","strong"],"ве́рден",["werde","wirst","wird","werden","werdet","werden"],"Es wird kalt.","Становится холодно.","Стає холодно.","It is getting cold.","Эс вирд кальт.","Ес вірд кальт.","Es virt kahlt.","Wirst du bald Arzt?","Ты скоро станешь врачом?","Ти скоро станеш лікарем?","Will you become a doctor soon?","Вирст ду бальд арцт?","Вірст ду бальд арцт?","Veerst doo bahlt artst?"],
+  ["können","💪","мочь / уметь","могти / вміти","can / to be able",["top","modal"],"кё́нен",["kann","kannst","kann","können","könnt","können"],"Ich kann gut schwimmen.","Я умею хорошо плавать.","Я вмію добре плавати.","I can swim well.","Их кан гут шви́мен.","Іх кан гут шві́мен.","Ikh kahn goot SHVIM-en.","Kannst du mir helfen?","Ты можешь мне помочь?","Ти можеш мені допомогти?","Can you help me?","Канст ду мир хе́льфен?","Канст ду мір ге́льфен?","Kahnst doo meer HEL-fen?"],
+  ["müssen","⚠️","должен / нужно","мусити / треба","must / have to",["top","modal"],"мю́сен",["muss","musst","muss","müssen","müsst","müssen"],"Ich muss heute arbeiten.","Я должен сегодня работать.","Я мушу сьогодні працювати.","I have to work today.","Их мус хо́йте а́рбайтен.","Іх мус го́йте а́рбайтен.","Ikh moos HOY-teh AR-by-ten.","Musst du früh aufstehen?","Тебе нужно рано вставать?","Тобі треба рано вставати?","Do you have to get up early?","Муст ду фрю а́уфштеен?","Муст ду фрю а́уфштеен?","Moost doo froo OWF-shtay-en?"],
+  ["wollen","🎯","хотеть","хотіти","to want",["top","modal"],"во́лен",["will","willst","will","wollen","wollt","wollen"],"Ich will Deutsch lernen.","Я хочу учить немецкий.","Я хочу вчити німецьку.","I want to learn German.","Их виль дойч ле́рнен.","Іх віль дойч ле́рнен.","Ikh vil doytsh LAIR-nen.","Willst du einen Kaffee?","Ты хочешь кофе?","Ти хочешь каву?","Do you want a coffee?","Вильст ду а́йнен ка́фе?","Вільст ду а́йнен ка́фе?","Vilst doo AY-nen KAH-feh?"],
+  ["sollen","📋","следует / должен","слід / повинен","should / supposed to",["top","modal"],"зо́лен",["soll","sollst","soll","sollen","sollt","sollen"],"Ich soll viel Wasser trinken.","Мне следует пить много воды.","Мені слід пити багато води.","I should drink a lot of water.","Их золь филь ва́сер три́нкен.","Іх золь філь ва́сер трі́нкен.","Ikh zol feel VAHS-er TRING-ken.","Soll ich das Fenster öffnen?","Мне открыть окно?","Мені відкрити вікно?","Should I open the window?","Золь их дас фе́нстер ё́фнен?","Золь іх дас фе́нстер о́фнен?","Zol ikh dahs FEN-ster ERF-nen?"],
+  ["dürfen","✅","можно / иметь право","можна / мати дозвіл","may / to be allowed",["top","modal"],"дю́рфен",["darf","darfst","darf","dürfen","dürft","dürfen"],"Hier darf man nicht rauchen.","Здесь нельзя курить.","Тут не можна курити.","One may not smoke here.","Хир дарф ман нихт ра́ухен.","Гір дарф ман ніхт ку́рити.","Heer darf mahn nikht ROW-khen.","Darf ich hier sitzen?","Можно мне здесь сесть?","Можна мені тут сісти?","May I sit here?","Дарф их хир зи́цен?","Дарф іх гір зі́цен?","Darf ikh heer ZIT-sen?"],
+  ["mögen","❤️","любить / нравиться","любити / подобатися","to like",["top","modal"],"мё́ген",["mag","magst","mag","mögen","mögt","mögen"],"Ich mag Schokolade.","Я люблю шоколад.","Я люблю шоколад.","I like chocolate.","Их маг шокола́де.","Іх маг шокола́де.","Ikh mahg shoh-koh-LAH-deh.","Magst du Tee oder Kaffee?","Ты любишь чай или кофе?","Ти любиш чай чи каву?","Do you like tea or coffee?","Магст ду те о́дер ка́фе?","Магст ду те о́дер ка́фе?","Mahgst doo tay OH-der KAH-feh?"],
+  ["möchten","☕","хотел бы","хотів би","would like",["top","modal"],"мё́хтен",["möchte","möchtest","möchte","möchten","möchtet","möchten"],"Ich möchte bitte zahlen.","Я хотел бы оплатить, пожалуйста.","Я хотів би оплатити, будь ласка.","I would like to pay, please.","Их мё́хте би́те ца́лен.","Іх мьо́хте бі́те ца́лен.","Ikh MERKH-teh BIT-eh TSAH-len.","Möchtest du mitkommen?","Ты хотел бы пойти с нами?","Ти хотів би піти з нами?","Would you like to come along?","Мё́хтест ду ми́тко́мен?","Мьо́хтест ду мі́тко́мен?","MERKH-test doo MIT-kom-en?"],
+  ["machen","🛠️","делать","робити","to do / to make",["top"],"ма́хен",["mache","machst","macht","machen","macht","machen"],"Ich mache meine Hausaufgaben.","Я делаю домашнее задание.","Я роблю домашнє завдання.","I am doing my homework.","Их ма́хе ма́йне ха́усауфгабен.","Іх ма́хе ма́йне га́усауфгабен.","Ikh MAH-kheh MY-neh HOWS-owf-gah-ben.","Was machst du am Wochenende?","Что ты делаешь на выходных?","Що ти робиш на вихідних?","What are you doing on the weekend?","Вас махст ду ам во́хенэнде?","Вас махст ду ам во́хенэнде?","Vahs mahkhst doo ahm VOKH-en-en-deh?"],
+  ["gehen","🚶","идти / ходить","іти / ходити","to go / to walk",["top","strong"],"ге́ен",["gehe","gehst","geht","gehen","geht","gehen"],"Ich gehe jetzt nach Hause.","Я иду сейчас домой.","Я йду зараз додому.","I am going home now.","Их ге́е йецт нах ха́узе.","Іх ге́е єцт нах га́узе.","Ikh GAY-eh yetst nahkh HOW-zeh.","Wie geht es dir?","Как у тебя дела?","Як у тебе справи?","How are you?","Ви гет эс дир?","Ві гет ес дір?","Vee gayt es deer?"],
+  ["kommen","🏃","приходить / приезжать","приходити / приїжджати","to come",["top","strong"],"ко́мен",["komme","kommst","kommt","kommen","kommt","kommen"],"Ich komme aus der Ukraine.","Я родом из Украины.","Я родом з України.","I come from Ukraine.","Их ко́ме аус дер украи́не.","Іх ко́ме аус дер украї́не.","Ikh KOM-eh ows dair oo-krah-EE-neh.","Wann kommst du morgen?","Когда ты придёшь завтра?","Коли ти прийдеш завтра?","When are you coming tomorrow?","Ван комст ду мо́рген?","Ван комст ду мо́рген?","Vahn komst doo MOR-gen?"],
+  ["bekommen","🎁","получать","отримувати","to receive / to get",["top","insep","strong"],"беко́мен",["bekomme","bekommst","bekommt","bekommen","bekommt","bekommen"],"Ich bekomme heute einen Brief.","Я получаю сегодня письмо.","Я отримую сьогодні листа.","I am getting a letter today.","Их беко́ме хо́йте а́йнен бриф.","Іх беко́ме го́йте а́йнен бріф.","Ikh beh-KOM-eh HOY-teh AY-nen breef.","Bekommst du oft E-Mails?","Ты часто получаешь имейлы?","Ти часто отримуєш імейли?","Do you often get emails?","Беко́мст ду офт и́мейлс?","Беко́мст ду офт і́мейлс?","Beh-KOMST doo oft EE-mayls?"],
+  ["sagen","💬","говорить / сказать","казати / сказати","to say / to tell",["top"],"за́ген",["sage","sagst","sagt","sagen","sagt","sagen"],"Er sagt immer die Wahrheit.","Он всегда говорит правду.","Він завжди каже правду.","He always tells the truth.","Эр загт и́мер ди ва́рхайт.","Ер загт і́мер ді ва́ргайт.","Air zahgt IM-er dee VAHR-hyt.","Wie sagt man das auf Deutsch?","Как это сказать по-немецки?","Як це сказати німецькою?","How do you say that in German?","Ви загт ман дас ауф дойч?","Ві загт ман дас ауф дойч?","Vee zahgt mahn dahs owf doytsh?"],
+  ["sehen","👀","видеть","бачити","to see",["top","strong"],"зе́ен",["sehe","siehst","sieht","sehen","seht","sehen"],"Ich sehe einen Hund im Park.","Я вижу собаку в парке.","Я бачу собаку в парку.","I see a dog in the park.","Их зе́е а́йнен хунд им парк.","Іх зе́е а́йнен гунд ім парк.","Ikh ZAY-eh AY-nen hoont im park.","Siehst du das Auto dort?","Ты видишь ту машину там?","Ти бачиш ту машину там?","Do you see that car over there?","Зист ду дас а́уто дорт?","Зіст ду дас а́уто дорт?","Zeest doo dahs OW-toh dort?"],
+  ["geben","🤝","давать","давати","to give",["top","strong"],"ге́бен",["gebe","gibst","gibt","geben","gebt","geben"],"Ich gebe dir meine Nummer.","Я даю тебе свой номер.","Я даю тобі свій номер.","I give you my number.","Их ге́бе дир ма́йне ну́мер.","Іх ге́бе дір ма́йне ну́мер.","Ikh GAY-beh deer MY-neh NOOM-er.","Gibt es hier einen Supermarkt?","Здесь есть супермаркет?","Тут є супермаркет?","Is there a supermarket here?","Гибт эс хир а́йнен зу́пермаркт?","Гібт ес гір а́йнен зу́пермаркт?","Geept es heer AY-nen ZOO-per-markt?"],
+  ["nehmen","✋","брать / взять","брати / взяти","to take",["top","strong"],"не́мен",["nehme","nimmst","nimmt","nehmen","nehmt","nehmen"],"Ich nehme einen Kaffee.","Я возьму кофе.","Я візьму каву.","I will take a coffee.","Их не́ме а́йнен ка́фе.","Іх не́ме а́йнен ка́фе.","Ikh NAY-meh AY-nen KAH-feh.","Nimmst du den Bus?","Ты поедешь на автобусе?","Ти поїдеш автобусом?","Are you taking the bus?","Нимст ду ден бус?","Німст ду ден бус?","Nimst doo dayn boos?"],
+  ["wissen","🧠","знать (факт)","знати (факт)","to know (a fact)",["top","strong"],"ви́сен",["weiß","weißt","weiß","wissen","wisst","wissen"],"Ich weiß die Antwort nicht.","Я не знаю ответ.","Я не знаю відповідь.","I don't know the answer.","Их вайс ди а́нтворт нихт.","Іх вайс ді а́нтворт ніхт.","Ikh vys dee AHNT-vort nikht.","Weißt du, wo der Bahnhof ist?","Ты знаешь, где вокзал?","Ти знаєш, де вокзал?","Do you know where the station is?","Вайст ду, во дер ба́нхоф ист?","Вайст ду, во дер ба́нгоф іст?","Vyst doo, voh dair BAHN-hof ist?"],
+  ["kennen","👥","знать (человека / место)","знати (людину / місце)","to know (person/place)",["top"],"ке́нен",["kenne","kennst","kennt","kennen","kennt","kennen"],"Ich kenne Graz sehr gut.","Я очень хорошо знаю Грац.","Я дуже добре знаю Грац.","I know Graz very well.","Их ке́не грац зер гут.","Іх ке́не грац зер гут.","Ikh KEN-eh grahts zair goot.","Kennst du meinen Bruder?","Ты знаешь моего брата?","Ти знаєш мого брата?","Do you know my brother?","Кенст ду ма́йнен бру́дер?","Кенст ду мо́го бра́та?","Kenst doo MY-nen BROO-der?"],
+  ["sprechen","🗣️","говорить / разговаривать","говорити / розмовляти","to speak",["top","strong"],"шпре́хен",["spreche","sprichst","spricht","sprechen","sprecht","sprechen"],"Ich spreche ein bisschen Deutsch.","Я немного говорю по-немецки.","Я трохи говорю німецькою.","I speak a little German.","Их шпре́хе айн би́схен дойч.","Іх шпре́хе айн бі́схен дойч.","Ikh SHPREKH-eh ayn BIS-khen doytsh.","Sprichst du Englisch?","Ты говоришь по-английски?","Ти говориш англійською?","Do you speak English?","Шприхст ду э́нглиш?","Шпріхст ду е́нгліш?","Shprikhst doo ENG-lish?"],
+  ["fragen","❓","спрашивать","питати","to ask",["top"],"фра́ген",["frage","fragst","fragt","fragen","fragt","fragen"],"Ich frage den Lehrer.","Я спрашиваю учителя.","Я питаю вчителя.","I ask the teacher.","Их фра́ге ден ле́рер.","Іх фра́ге ден ле́рер.","Ikh FRAH-geh dayn LAY-rer.","Darf ich etwas fragen?","Можно кое-что спросить?","Можна дещо запитати?","May I ask something?","Дарф их э́твас фра́ген?","Дарф іх е́твас фра́ген?","Darf ikh ET-vahs FRAH-gen?"],
+  ["antworten","💡","отвечать","відповідати","to answer",["top"],"а́нтвортен",["antworte","antwortest","antwortet","antworten","antwortet","antworten"],"Er antwortet schnell auf E-Mails.","Он быстро отвечает на письма.","Він швидко відповідає на листи.","He replies quickly to emails.","Эр а́нтвортет шнель ауф и́мейлс.","Ер а́нтвортет шнель ауф і́мейлс.","Air AHNT-vor-tet shnel owf EE-mayls.","Warum antwortest du nicht?","Почему ты не отвечаешь?","Чому ти не відповідаєш?","Why don't you answer?","Вару́м а́нтвортест ду нихт?","Вару́м а́нтвортест ду ніхт?","Vah-ROOM AHNT-vor-test doo nikht?"],
+  ["arbeiten","💼","работать","працювати","to work",["top"],"а́рбайтен",["arbeite","arbeitest","arbeitet","arbeiten","arbeitet","arbeiten"],"Ich arbeite in Österreich.","Я работаю в Австрии.","Я працюю в Австрії.","I work in Austria.","Их а́рбайте ин э́стеррайх.","Іх а́рбайте ін о́стеррайх.","Ikh AR-by-teh in ER-ster-rye-kh.","Wo arbeitest du?","Где ты работаешь?","Де ти працюєш?","Where do you work?","Во а́рбайтест ду?","Во а́рбайтест ду?","Voh AR-by-test doo?"],
+  ["wohnen","🏠","жить / проживать","жити / мешкати","to live / reside",["top"],"во́нен",["wohne","wohnst","wohnt","wohnen","wohnt","wohnen"],"Ich wohne in Graz.","Я живу в Граце.","Я живу в Граці.","I live in Graz.","Их во́не ин грац.","Іх во́не ін грац.","Ikh VOH-neh in grahts.","Wo wohnst du jetzt?","Где ты сейчас живёшь?","Де ти зараз живеш?","Where do you live now?","Во вонст ду йецт?","Во вонст ду єцт?","Voh vohnst doo yetst?"],
+  ["leben","🌱","жить (существовать)","жити (існувати)","to live (be alive)",["top"],"ле́бен",["lebe","lebst","lebt","leben","lebt","leben"],"Meine Großeltern leben auf dem Land.","Мои бабушка и дедушка живут в деревне.","Мої бабуся й дідусь живуть у селі.","My grandparents live in the countryside.","Ма́йне гро́сэльтерн ле́бен ауф дем ланд.","Ма́йне гро́сельтерн ле́бен ауф дем ланд.","MY-neh GROHS-el-tern LAY-ben owf daym lahnt.","Lebst du gern hier?","Тебе нравится здесь жить?","Тобі подобається тут жити?","Do you like living here?","Лебст ду герн хир?","Лебст ду герн гір?","Laybst doo gairn heer?"],
+  ["lernen","📚","учить / учиться","вчити / вчитися","to learn / study",["top"],"ле́рнен",["lerne","lernst","lernt","lernen","lernt","lernen"],"Ich lerne jeden Tag Deutsch.","Я учу немецкий каждый день.","Я вчу німецьку щодня.","I learn German every day.","Их ле́рне йе́ден таг дойч.","Іх ле́рне є́ден таг дойч.","Ikh LAIR-neh YAY-den tahg doytsh.","Wie lange lernst du schon Deutsch?","Как давно ты учишь немецкий?","Як давно ти вчиш німецьку?","How long have you been learning German?","Ви ла́нге лернст ду шон дойч?","Ві ла́нге лернст ду шон дойч?","Vee LAHNG-eh lairnst doo shohn doytsh?"],
+  ["studieren","🎓","учиться в вузе","навчатися у виші","to study (university)",["top"],"штуди́рен",["studiere","studierst","studiert","studieren","studiert","studieren"],"Sie studiert Medizin in Wien.","Она изучает медицину в Вене.","Вона вивчає медицину у Відні.","She studies medicine in Vienna.","Зи штуди́рт медици́н ин вин.","Зі штуді́рт медици́н ін він.","Zee shtoo-DEERT meh-dee-TSEEN in veen.","Was studierst du?","Что ты изучаешь в университете?","Що ти вивчаєш в університеті?","What do you study?","Вас штуди́рст ду?","Вас штуді́рст ду?","Vahs shtoo-DEERST doo?"],
+  ["essen","🍽️","есть / кушать","їсти","to eat",["top","strong"],"э́сен",["esse","isst","isst","essen","esst","essen"],"Ich esse gern Käse.","Я люблю есть сыр.","Я люблю їсти сир.","I like eating cheese.","Их э́се герн ке́зе.","Іх е́се герн ке́зе.","Ikh ES-eh gairn KAY-zeh.","Was isst du zum Frühstück?","Что ты ешь на завтрак?","Що ти їси на сніданок?","What do you eat for breakfast?","Вас ист ду цум фрю́штюк?","Вас іст ду цум фрю́штюк?","Vahs ist doo tsoom FROO-shtook?"],
+  ["trinken","🥤","пить","пити","to drink",["top","strong"],"три́нкен",["trinke","trinkst","trinkt","trinken","trinkt","trinken"],"Ich trinke morgens Kaffee.","По утрам я пью кофе.","Вранці я п'ю каву.","I drink coffee in the morning.","Их три́нке мо́ргенс ка́фе.","Іх трі́нке мо́ргенс ка́фе.","Ikh TRING-keh MOR-gens KAH-feh.","Trinkst du genug Wasser?","Ты пьёшь достаточно воды?","Ти п'єш достатньо води?","Do you drink enough water?","Тринкст ду гену́г ва́сер?","Трінкст ду гену́г ва́сер?","Tringkst doo ge-NOOG VAHS-er?"],
+  ["schlafen","😴","спать","спати","to sleep",["top","strong"],"шла́фен",["schlafe","schläfst","schläft","schlafen","schlaft","schlafen"],"Ich schlafe acht Stunden.","Я сплю восемь часов.","Я сплю вісім годин.","I sleep eight hours.","Их шла́фе ахт шту́нден.","Іх шла́фе ахт шту́нден.","Ikh SHLAH-feh ahkht SHTOON-den.","Schläfst du gut?","Ты хорошо спишь?","Ти добре спиш?","Do you sleep well?","Шле́фст ду гут?","Шле́фст ду гут?","Shlayfst doo goot?"],
+  ["fahren","🚗","ехать / ездить","їхати / їздити","to drive / go by vehicle",["top","strong"],"фа́рен",["fahre","fährst","fährt","fahren","fahrt","fahren"],"Ich fahre mit dem Fahrrad.","Я еду на велосипеде.","Я їду велосипедом.","I ride my bicycle.","Их фа́ре мит дем фа́рад.","Іх фа́ре міт дем фа́рад.","Ikh FAH-reh mit daym FAHR-raht.","Fährst du morgen nach Wien?","Ты едешь завтра в Вену?","Ти їдеш завтра у Відень?","Are you going to Vienna tomorrow?","Фе́рст ду мо́рген нах вин?","Фе́рст ду мо́рген нах він?","Fairst doo MOR-gen nahkh veen?"],
+  ["laufen","🏃‍♂️","бегать / идти пешком","бігати / іти пішки","to run / walk",["top","strong"],"ла́уфен",["laufe","läufst","läuft","laufen","lauft","laufen"],"Er läuft jeden Morgen im Park.","Он бегает каждое утро в парке.","Він бігає щоранку в парку.","He runs every morning in the park.","Эр лойфт йе́ден мо́рген им парк.","Ер лойфт є́ден мо́рген ім парк.","Air loyft YAY-den MOR-gen im park.","Läufst du gern?","Ты любишь бегать?","Ти любиш бігати?","Do you like running?","Лойфст ду герн?","Лойфст ду герн?","Loyfst doo gairn?"],
+  ["stehen","🧍","стоять","стояти","to stand",["top","strong"],"ште́ен",["stehe","stehst","steht","stehen","steht","stehen"],"Das Auto steht vor dem Haus.","Машина стоит перед домом.","Машина стоїть перед будинком.","The car is parked in front of the house.","Дас а́уто штет фор дем ха́ус.","Дас а́уто штет фор дем га́ус.","Dahs OW-toh shtayt for daym hows.","Warum stehst du hier?","Почему ты здесь стоишь?","Чому ти тут стоїш?","Why are you standing here?","Вару́м штест ду хир?","Вару́м штест ду гір?","Vah-ROOM shtayst doo heer?"],
+  ["sitzen","🪑","сидеть","сидіти","to sit",["top","strong"],"зи́цен",["sitze","sitzt","sitzt","sitzen","sitzt","sitzen"],"Wir sitzen im Café.","Мы сидим в кафе.","Ми сидимо в кав'ярні.","We are sitting in the café.","Вир зи́цен им кафе́.","Вір зи́цен ім кафе́.","Veer ZIT-sen im kah-FAY.","Sitzt du schon im Zug?","Ты уже сидишь в поезде?","Ти вже сидиш у поїзді?","Are you already sitting on the train?","Зицт ду шон им цуг?","Зицт ду шон ім цуг?","Zitst doo shohn im tsoog?"],
+  ["liegen","🛏️","лежать / находиться","лежати / знаходитися","to lie / be located",["top","strong"],"ли́ген",["liege","liegst","liegt","liegen","liegt","liegen"],"Graz liegt in der Steiermark.","Грац находится в Штирии.","Грац розташований у Штирії.","Graz is located in Styria.","Грац лигт ин дер шта́йермарк.","Грац лігт ін дер шта́йермарк.","Grahts leegt in dair SHTY-er-mark.","Liegt das Buch auf dem Tisch?","Книга лежит на столе?","Книга лежить на столі?","Is the book lying on the table?","Лигт дас бух ауф дем тиш?","Лігт дас бух ауф дем тіш?","Leegt dahs bookh owf daym tish?"],
+  ["finden","🔍","находить / считать","знаходити / вважати","to find / think",["top","strong"],"фи́нден",["finde","findest","findet","finden","findet","finden"],"Ich finde den Schlüssel nicht.","Я не нахожу ключ.","Я не знаходжу ключ.","I can't find the key.","Их фи́нде ден шлю́сель нихт.","Іх фі́нде ден шлю́сель ніхт.","Ikh FIN-deh dayn SHLOOS-el nikht.","Wie findest du Österreich?","Как тебе Австрия?","Як тобі Австрія?","How do you like Austria?","Ви фи́ндест ду э́стеррайх?","Ві фі́ндест ду о́стеррайх?","Vee FIN-dest doo ER-ster-rye-kh?"],
+  ["suchen","🧭","искать","шукати","to search / look for",["top"],"зу́хен",["suche","suchst","sucht","suchen","sucht","suchen"],"Ich suche eine Wohnung.","Я ищу квартиру.","Я шукаю квартиру.","I am looking for an apartment.","Их зу́хе а́йне во́нунг.","Іх зу́хе а́йне во́нунг.","Ikh ZOO-kheh AY-neh VOH-noong.","Was suchst du?","Что ты ищешь?","Що ти шукаєш?","What are you looking for?","Вас зухст ду?","Вас зухст ду?","Vahs zookhst doo?"],
+  ["helfen","🆘","помогать","допомагати","to help",["top","strong"],"хе́льфен",["helfe","hilfst","hilft","helfen","helft","helfen"],"Ich helfe dir gern.","Я с радостью тебе помогу.","Я з радістю тобі допоможу.","I gladly help you.","Их хе́льфе дир герн.","Іх ге́льфе дір герн.","Ikh HEL-feh deer gairn.","Hilfst du mir bitte?","Поможешь мне, пожалуйста?","Допоможеш мені, будь ласка?","Will you help me, please?","Хильфст ду мир би́те?","Гільфст ду мір бі́те?","Hilfst doo meer BIT-eh?"],
+  ["brauchen","🛒","нуждаться / нужно","потребувати / треба","to need",["top"],"бра́ухен",["brauche","brauchst","braucht","brauchen","braucht","brauchen"],"Ich brauche Hilfe.","Мне нужна помощь.","Мені потрібна допомога.","I need help.","Их бра́ухе хи́льфе.","Іх бра́ухе гі́льфе.","Ikh BROW-kheh HIL-feh.","Brauchst du noch etwas?","Тебе ещё что-нибудь нужно?","Тобі ще щось потрібно?","Do you need anything else?","Браухст ду нох э́твас?","Браухст ду нох е́твас?","Browkhst doo nokh ET-vahs?"],
+  ["kaufen","🛍️","покупать","купувати","to buy",["top"],"ка́уфен",["kaufe","kaufst","kauft","kaufen","kauft","kaufen"],"Ich kaufe Brot und Milch.","Я покупаю хлеб и молоко.","Я купую хліб і молоко.","I buy bread and milk.","Их ка́уфе брот унд мильх.","Іх ка́уфе брот унд мільх.","Ikh KOW-feh broht oont milkh.","Wo kaufst du Obst?","Где ты покупаешь фрукты?","Де ти купуєш фрукти?","Where do you buy fruit?","Во кауфст ду обст?","Во кауфст ду обст?","Voh kowfst doo ohpst?"],
+  ["verkaufen","🏷️","продавать","продавати","to sell",["top","insep"],"ферка́уфен",["verkaufe","verkaufst","verkauft","verkaufen","verkauft","verkaufen"],"Er verkauft sein altes Auto.","Он продаёт свою старую машину.","Він продає свою стару машину.","He is selling his old car.","Эр ферка́уфт зайн а́льтес а́уто.","Ер ферка́уфт зайн а́льтес а́уто.","Air fair-KOWFT zyn AHL-tes OW-toh.","Verkaufst du das Fahrrad?","Ты продаёшь этот велосипед?","Ти продаєш цей велосипед?","Are you selling the bicycle?","Ферка́уфст ду дас фа́рад?","Ферка́уфст ду дас фа́рад?","Fair-KOWFST doo dahs FAHR-raht?"],
+  ["lesen","📖","читать","читати","to read",["top","strong"],"ле́зен",["lese","liest","liest","lesen","lest","lesen"],"Ich lese gern Bücher.","Я люблю читать книги.","Я люблю читати книжки.","I like reading books.","Их ле́зе герн бю́хер.","Іх ле́зе герн бю́хер.","Ikh LAY-zeh gairn BOO-kher.","Liest du oft Zeitung?","Ты часто читаешь газету?","Ти часто читаєш газету?","Do you often read the newspaper?","Лист ду офт ца́йтунг?","Ліст ду офт ца́йтунг?","Leest doo oft TSY-toong?"],
+  ["schreiben","✍️","писать","писати","to write",["top","strong"],"шра́йбен",["schreibe","schreibst","schreibt","schreiben","schreibt","schreiben"],"Ich schreibe eine Nachricht.","Я пишу сообщение.","Я пишу повідомлення.","I am writing a message.","Их шра́йбе а́йне на́хрихт.","Іх шра́йбе а́йне на́хріхт.","Ikh SHRY-beh AY-neh NAHKH-rikht.","Schreibst du mir morgen?","Ты напишешь мне завтра?","Ти напишеш мені завтра?","Will you write to me tomorrow?","Шрайбст ду мир мо́рген?","Шрайбст ду мір мо́рген?","Shrybst doo meer MOR-gen?"],
+  ["hören","👂","слышать / слушать","чути / слухати","to hear / listen",["top"],"хё́рен",["höre","hörst","hört","hören","hört","hören"],"Ich höre gern Musik.","Я люблю слушать музыку.","Я люблю слухати музику.","I like listening to music.","Их хё́ре герн музи́к.","Іх гьо́ре герн музі́к.","Ikh HER-eh gairn moo-ZEEK.","Hörst du mich gut?","Ты меня хорошо слышишь?","Ти мене добре чуєш?","Can you hear me well?","Хёрст ду мих гут?","Гьорст ду міх гут?","Herst doo mikh goot?"],
+  ["denken","💭","думать","думати","to think",["top","strong"],"де́нкен",["denke","denkst","denkt","denken","denkt","denken"],"Ich denke oft an dich.","Я часто думаю о тебе.","Я часто думаю про тебе.","I often think of you.","Их де́нке офт ан дих.","Іх де́нке офт ан діх.","Ikh DENG-keh oft ahn dikh.","Was denkst du darüber?","Что ты об этом думаешь?","Що ти про це думаєш?","What do you think about it?","Вас де́нкст ду дарю́бер?","Вас де́нкст ду дарю́бер?","Vahs dengkst doo dah-ROO-ber?"],
+  ["glauben","🙏","верить / полагать","вірити / вважати","to believe",["top"],"гла́убен",["glaube","glaubst","glaubt","glauben","glaubt","glauben"],"Ich glaube, es regnet bald.","Я думаю, скоро пойдёт дождь.","Я думаю, скоро піде дощ.","I think it will rain soon.","Их гла́убе, эс ре́гнет бальд.","Іх гла́убе, ес ре́гнет бальд.","Ikh GLOW-beh, es RAYG-net bahlt.","Glaubst du mir?","Ты мне веришь?","Ти мені віриш?","Do you believe me?","Глаубст ду мир?","Глаубст ду мір?","Glowbst doo meer?"],
+  ["verstehen","🧩","понимать","розуміти","to understand",["top","insep","strong"],"ферште́ен",["verstehe","verstehst","versteht","verstehen","versteht","verstehen"],"Ich verstehe alles.","Я всё понимаю.","Я все розумію.","I understand everything.","Их ферште́е а́лес.","Іх ферште́е а́лес.","Ikh fair-SHTAY-eh AHL-es.","Verstehst du die Frage?","Ты понимаешь вопрос?","Ти розумієш питання?","Do you understand the question?","Ферште́ст ду ди фра́ге?","Ферште́ст ду ді фра́ге?","Fair-SHTAYST doo dee FRAH-geh?"],
+  ["beginnen","🎬","начинать / начинаться","починати / починатися","to begin",["top","insep","strong"],"беги́нен",["beginne","beginnst","beginnt","beginnen","beginnt","beginnen"],"Der Kurs beginnt um 9 Uhr.","Курс начинается в 9 часов.","Курс починається о 9 годині.","The course begins at 9 o'clock.","Дер курс беги́нт ум нойн ур.","Дер курс бегі́нт ум нойн ур.","Dair koors beh-GINT oom noyn oor.","Wann beginnt der Film?","Когда начинается фильм?","Коли починається фільм?","When does the movie start?","Ван беги́нт дер фильм?","Ван бегі́нт дер фільм?","Vahn beh-GINT dair film?"],
+  ["spielen","⚽","играть","грати","to play",["top"],"шпи́лен",["spiele","spielst","spielt","spielen","spielt","spielen"],"Die Kinder spielen im Garten.","Дети играют в саду.","Діти грають у саду.","The children are playing in the garden.","Ди ки́ндер шпи́лен им га́ртен.","Ді кі́ндер шпі́лен ім га́ртен.","Dee KIN-der SHPEE-len im GAR-ten.","Spielst du Fußball?","Ты играешь в футбол?","Ти граєш у футбол?","Do you play football?","Шпильст ду фу́сбаль?","Шпільст ду фу́сбаль?","Shpeelst doo FOOS-bahl?"],
+  ["öffnen","🔓","открывать","відкривати","to open",["top"],"ё́фнен",["öffne","öffnest","öffnet","öffnen","öffnet","öffnen"],"Ich öffne die Tür.","Я открываю дверь.","Я відкриваю двері.","I open the door.","Их ё́фне ди тюр.","Іх о́фне ді тюр.","Ikh ERF-neh dee toor.","Öffnest du bitte das Fenster?","Откроешь, пожалуйста, окно?","Відчиниш, будь ласка, вікно?","Will you open the window, please?","Ё́фнест ду би́те дас фе́нстер?","О́фнест ду бі́те дас фе́нстер?","ERF-nest doo BIT-eh dahs FEN-ster?"],
+  ["schließen","🔒","закрывать","закривати","to close",["top","strong"],"шли́сен",["schließe","schließt","schließt","schließen","schließt","schließen"],"Das Geschäft schließt um 19 Uhr.","Магазин закрывается в 19:00.","Магазин зачиняється о 19:00.","The shop closes at 7 PM.","Дас геше́фт шли́ст ум но́йнцен ур.","Дас геше́фт шлі́ст ум но́йнцен ур.","Dahs ge-SHEFT shleest oom NOYN-tsayn oor.","Schließt du bitte die Tür?","Закроешь, пожалуйста, дверь?","Зачиниш, будь ласка, двері?","Will you close the door, please?","Шли́ст ду би́те ди тюр?","Шлі́ст ду бі́те ді тюр?","Shleest doo BIT-eh dee toor?"],
+  ["warten","⏳","ждать","чекати","to wait",["top"],"ва́ртен",["warte","wartest","wartet","warten","wartet","warten"],"Ich warte auf den Bus.","Я жду автобус.","Я чекаю на автобус.","I am waiting for the bus.","Их ва́рте ауф ден бус.","Іх ва́рте ауф ден бус.","Ikh VAR-teh owf dayn boos.","Wartest du schon lange?","Ты уже давно ждёшь?","Ти вже давно чекаєш?","Have you been waiting long?","Ва́ртест ду шон ла́нге?","Ва́ртест ду шон ла́нге?","VAR-test doo shohn LAHNG-eh?"],
+  ["bleiben","🛑","оставаться","залишатися","to stay",["top","strong"],"бла́йбен",["bleibe","bleibst","bleibt","bleiben","bleibt","bleiben"],"Ich bleibe heute zu Hause.","Я остаюсь сегодня дома.","Я залишаюся сьогодні вдома.","I am staying at home today.","Их бла́йбе хо́йте цу ха́узе.","Іх бла́йбе го́йте цу га́узе.","Ikh BLY-beh HOY-teh tsoo HOW-zeh.","Bleibst du bis Sonntag?","Ты останешься до воскресенья?","Ти залишишся до неділі?","Are you staying until Sunday?","Блайбст ду бис зо́нтаг?","Блайбст ду біс зо́нтаг?","Blybst doo bis ZON-tahg?"],
+  ["lassen","🕊️","оставлять / позволять","залишати / дозволяти","to leave / let",["top","strong"],"ла́сен",["lasse","lässt","lässt","lassen","lasst","lassen"],"Ich lasse meine Tasche hier.","Я оставлю свою сумку здесь.","Я залишу свою сумку тут.","I leave my bag here.","Их ла́се ма́йне та́ше хир.","Іх ла́се ма́йне та́ше гір.","Ikh LAHS-eh MY-neh TAH-sheh heer.","Lässt du mich allein?","Ты оставляешь меня одного?","Ти залишаєш мене самого?","Are you leaving me alone?","Лест ду мих ала́йн?","Лест ду міх ала́йн?","Lest doo mikh ah-LYN?"],
+  ["heißen","📛","называться / зваться","називатися / зватися","to be called / named",["top","strong"],"ха́йсен",["heiße","heißt","heißt","heißen","heißt","heißen"],"Ich heiße Alex.","Меня зовут Алекс.","Мене звати Алекс.","My name is Alex.","Их ха́йсе а́лекс.","Іх га́йсе а́лекс.","Ikh HY-seh AH-lex.","Wie heißt du?","Как тебя зовут?","Як тебе звати?","What is your name?","Ви хайст ду?","Ві гайст ду?","Vee hyst doo?"],
+  ["kosten","💶","стоить","коштувати","to cost",["top"],"ко́стен",["koste","kostest","kostet","kosten","kostet","kosten"],"Das Brot kostet zwei Euro.","Хлеб стоит два евро.","Хліб коштує два євро.","The bread costs two euros.","Дас брот ко́стет цвай о́йро.","Дас брот ко́стет цвай о́йро.","Dahs broht KOS-tet tsvy OY-roh.","Wie viel kostet das?","Сколько это стоит?","Скільки це коштує?","How much does this cost?","Ви филь ко́стет дас?","Ві філь ко́стет дас?","Vee feel KOS-tet dahs?"],
+  ["bezahlen","💳","платить / оплачивать","платити / оплачувати","to pay",["top","insep"],"беца́лен",["bezahle","bezahlst","bezahlt","bezahlen","bezahlt","bezahlen"],"Ich bezahle mit Karte.","Я плачу картой.","Я плачу карткою.","I pay by card.","Их беца́ле мит ка́рте.","Іх беца́ле міт ка́рте.","Ikh beh-TSAH-leh mit KAR-teh.","Bezahlst du bar?","Ты платишь наличными?","Ти платиш готівкою?","Are you paying in cash?","Беца́льст ду бар?","Беца́льст ду бар?","Beh-TSAHLST doo bar?"],
+  ["zeigen","👉","показывать","показувати","to show",["top"],"ца́йген",["zeige","zeigst","zeigt","zeigen","zeigt","zeigen"],"Ich zeige dir den Weg.","Я покажу тебе дорогу.","Я покажу тобі дорогу.","I show you the way.","Их ца́йге дир ден вег.","Іх ца́йге дір ден вег.","Ikh TSY-geh deer dayn vayg.","Zeigst du mir deine Fotos?","Покажешь мне свои фото?","Покажеш мені свої фото?","Will you show me your photos?","Цайгст ду мир ма́йне фо́тос?","Цайгст ду мір мо́ї фо́то?","Tsygst doo meer MY-neh FOH-tohs?"],
+  ["bringen","📦","приносить / привозить","приносити / привозити","to bring",["top","strong"],"бри́нген",["bringe","bringst","bringt","bringen","bringt","bringen"],"Ich bringe dir ein Glas Wasser.","Я принесу тебе стакан воды.","Я принесу тобі склянку води.","I bring you a glass of water.","Их бри́нге дир айн глас ва́сер.","Іх брі́нге дір айн глас ва́сер.","Ikh BRING-eh deer ayn glahs VAHS-er.","Bringst du mir die Rechnung?","Принесёшь мне счёт?","Принесеш мені рахунок?","Will you bring me the bill?","Брингст ду мир ди ре́хнунг?","Брінгст ду мір ді ре́хнунг?","Bringst doo meer dee REKH-noong?"],
+  ["holen","🧺","сходить за / принести","сходити за / принести","to fetch / get",["top"],"хо́лен",["hole","holst","holt","holen","holt","holen"],"Ich hole schnell Brot.","Я быстро сбегаю за хлебом.","Я швидко сходжу по хліб.","I'll quickly fetch some bread.","Их хо́ле шнель брот.","Іх го́ле шнель брот.","Ikh HOH-leh shnel broht.","Holst du bitte die Kinder ab?","Заберёшь, пожалуйста, детей?","Забереш, будь ласка, дітей?","Will you pick up the children?","Хольст ду би́те ди ки́ндер аб?","Гольст ду бі́те ді кі́ндер аб?","Hohlst doo BIT-eh dee KIN-der ahp?"],
+  ["tun","⚡","делать / поступать","робити / чинити","to do",["strong"],"тун",["tue","tust","tut","tun","tut","tun"],"Mein Kopf tut weh.","У меня болит голова.","У мене болить голова.","My head hurts.","Майн копф тут ве.","Майн копф тут ве.","Myn kopf toot vay.","Was kann ich für Sie tun?","Чем я могу вам помочь?","Чим я можу вам допомогти?","What can I do for you?","Вас кан их фюр зи тун?","Вас кан іх фюр зі тун?","Vahs kahn ikh foor zee toon?"],
+  ["halten","✊","держать / останавливаться","тримати / зупинятися","to hold / stop",["strong"],"ха́льтен",["halte","hältst","hält","halten","haltet","halten"],"Der Bus hält hier.","Автобус останавливается здесь.","Автобус зупиняється тут.","The bus stops here.","Дер бус хельт хир.","Дер бус гельт гір.","Dair boos helt heer.","Hält der Zug in Graz?","Поезд останавливается в Граце?","Поїзд зупиняється у Граці?","Does the train stop in Graz?","Хельт дер цуг ин грац?","Гельт дер цуг ін грац?","Helt dair tsoog in grahts?"],
+  ["fallen","🍂","падать","падати","to fall",["strong"],"фа́лен",["falle","fällst","fällt","fallen","fallt","fallen"],"Im Herbst fallen die Blätter.","Осенью падают листья.","Восени падає листя.","In autumn the leaves fall.","Им хербст фа́лен ди бле́тер.","Ім гербст фа́лен ді бле́тер.","Im hairpst FAHL-en dee BLET-er.","Fällt heute Schnee?","Сегодня идёт снег?","Сьогодні падає сніг?","Is snow falling today?","Фельт хо́йте шне?","Фельт го́йте шне?","Felt HOY-teh shnay?"],
+  ["rufen","📣","звать / кричать","кликати / гукати","to call / shout",["strong"],"ру́фен",["rufe","rufst","ruft","rufen","ruft","rufen"],"Die Mutter ruft die Kinder.","Мама зовёт детей.","Мама кличе дітей.","The mother calls the children.","Ди му́тер руфт ди ки́ндер.","Ді му́тер руфт ді кі́ндер.","Dee MOOT-er rooft dee KIN-der.","Rufst du ein Taxi?","Ты вызовешь такси?","Ти викличеш таксі?","Are you calling a taxi?","Руфст ду айн та́кси?","Руфст ду айн та́кси?","Roofst doo ayn TAHK-see?"],
+  ["anrufen","📞","звонить по телефону","телефонувати","to call (phone)",["prefix","top"],"а́нруфен",["rufe an","rufst an","ruft an","rufen an","ruft an","rufen an"],"Ich rufe dich heute Abend an.","Я позвоню тебе сегодня вечером.","Я зателефоную тобі сьогодні ввечері.","I will call you tonight.","Их ру́фе дих хо́йте а́бенд ан.","Іх ру́фе діх го́йте а́бенд ан.","Ikh ROO-feh dikh HOY-teh AH-bent ahn.","Rufst du mich morgen an?","Ты позвонишь мне завтра?","Ти зателефонуєш мені завтра?","Will you call me tomorrow?","Руфст ду мих мо́рген ан?","Руфст ду міх мо́рген ан?","Roofst doo mikh MOR-gen ahn?"],
+  ["aufstehen","⏰","вставать (с постели)","вставати (з ліжка)","to get up",["prefix","strong","top"],"а́уфштеен",["stehe auf","stehst auf","steht auf","stehen auf","steht auf","stehen auf"],"Ich stehe um 5 Uhr auf.","Я встаю в 5 утра.","Я встаю о 5 ранку.","I get up at 5 AM.","Их ште́е ум фюнф ур ауф.","Іх ште́е ум фюнф ур ауф.","Ikh SHTAY-eh oom foonf oor owf.","Wann stehst du auf?","Когда ты встаёшь?","Коли ти встаєш?","When do you get up?","Ван штест ду ауф?","Ван штест ду ауф?","Vahn shtayst doo owf?"],
+  ["einkaufen","🛍️","закупаться (продуктами)","робити закупи","to go shopping",["prefix","top"],"а́йнкауфен",["kaufe ein","kaufst ein","kauft ein","kaufen ein","kauft ein","kaufen ein"],"Ich kaufe im Supermarkt ein.","Я закупаюсь в супермаркете.","Я роблю закупи в супермаркеті.","I shop at the supermarket.","Их ка́уфе им зу́пермаркт айн.","Іх ка́уфе ім зу́пермаркт айн.","Ikh KOW-feh im ZOO-per-markt ayn.","Kaufst du heute ein?","Ты сегодня пойдёшь за покупками?","Ти сьогодні підеш за покупками?","Are you shopping today?","Кауфст ду хо́йте айн?","Кауфст ду го́йте айн?","Kowfst doo HOY-teh ayn?"],
+  ["fernsehen","📺","смотреть телевизор","дивитися телевізор","to watch TV",["prefix","strong"],"фе́рнзеен",["sehe fern","siehst fern","sieht fern","sehen fern","seht fern","sehen fern"],"Abends sehe ich selten fern.","Вечером я редко смотрю ТВ.","Увечері я рідко дивлюся ТБ.","In the evening I rarely watch TV.","А́бендс зе́е их зе́льтен ферн.","А́бендс зе́е іх зе́льтен ферн.","AH-bents ZAY-eh ikh ZEL-ten fairn.","Siehst du gern fern?","Ты любишь смотреть телевизор?","Ти любиш дивитися телевізор?","Do you like watching TV?","Зист ду герн ферн?","Зіст ду герн ферн?","Zeest doo gairn fairn?"],
+  ["mitkommen","🚶‍♂️","идти / ехать вместе","іти / їхати разом","to come along",["prefix","strong"],"ми́тко́мен",["komme mit","kommst mit","kommt mit","kommen mit","kommt mit","kommen mit"],"Ich komme gern mit.","Я с удовольствием пойду с вами.","Я із задоволенням піду з вами.","I'd love to come along.","Их ко́ме герн мит.","Іх ко́ме герн міт.","Ikh KOM-eh gairn mit.","Kommst du ins Kino mit?","Пойдёшь с нами в кино?","Підеш з нами в кіно?","Are you coming along to the cinema?","Комст ду инс ки́но мит?","Комст ду інс кі́но міт?","Komst doo ins KEE-noh mit?"],
+  ["mitbringen","🎒","приносить с собой","приносити з собою","to bring along",["prefix","strong"],"ми́тбринген",["bringe mit","bringst mit","bringt mit","bringen mit","bringt mit","bringen mit"],"Ich bringe einen Kuchen mit.","Я принесу с собой пирог.","Я принесу з собою пиріг.","I am bringing a cake along.","Их бри́нге а́йнен ку́хен мит.","Іх брі́нге а́йнен ку́хен міт.","Ikh BRING-eh AY-nen KOO-khen mit.","Was bringst du zur Party mit?","Что ты принесёшь на вечеринку?","Що ти принесеш на вечірку?","What are you bringing to the party?","Вас брингст ду цур па́рти мит?","Вас брінгст ду цур па́рті міт?","Vahs bringst doo tsoor PAR-tee mit?"],
+  ["aufmachen","📂","открывать (разг.)","відкривати (розм.)","to open (colloq.)",["prefix"],"а́уфмахен",["mache auf","machst auf","macht auf","machen auf","macht auf","machen auf"],"Ich mache die Flasche auf.","Я открываю бутылку.","Я відкриваю пляшку.","I open the bottle.","Их ма́хе ди фла́ше ауф.","Іх ма́хе ді фла́ше ауф.","Ikh MAH-kheh dee FLAH-sheh owf.","Machst du bitte auf?","Откроешь, пожалуйста?","Відчиниш, будь ласка?","Will you open up, please?","Махст ду би́те ауф?","Махст ду бі́те ауф?","Mahkhst doo BIT-eh owf?"],
+  ["zumachen","📁","закрывать (разг.)","закривати (розм.)","to close (colloq.)",["prefix"],"цу́махен",["mache zu","machst zu","macht zu","machen zu","macht zu","machen zu"],"Ich mache das Buch zu.","Я закрываю книгу.","Я закриваю книжку.","I close the book.","Их ма́хе дас бух цу.","Іх ма́хе дас бух цу.","Ikh MAH-kheh dahs bookh tsoo.","Machst du das Fenster zu?","Закроешь окно?","Зачиниш вікно?","Will you close the window?","Махст ду дас фе́нстер цу?","Махст ду дас фе́нстер цу?","Mahkhst doo dahs FEN-ster tsoo?"],
+  ["anfangen","▶️","начинать","починати","to start / begin",["prefix","strong","top"],"а́нфанген",["fange an","fängst an","fängt an","fangen an","fangt an","fangen an"],"Wir fangen jetzt an.","Мы начинаем сейчас.","Ми починаємо зараз.","We are starting now.","Вир фа́нген йецт ан.","Вір фа́нген єцт ан.","Veer FAHNG-en yetst ahn.","Wann fängt die Arbeit an?","Когда начинается работа?","Коли починається робота?","When does work start?","Ван фенгт ди а́рбайт ан?","Ван фенгт ді а́рбайт ан?","Vahn fengt dee AR-byt ahn?"],
+  ["aufhören","⏹️","прекращать / заканчивать","припиняти / закінчувати","to stop / quit",["prefix"],"а́уфхёрен",["höre auf","hörst auf","hört auf","hören auf","hört auf","hören auf"],"Der Regen hört endlich auf.","Дождь наконец прекращается.","Дощ нарешті припиняється.","The rain is finally stopping.","Дер ре́ген хёрт э́ндлих ауф.","Дер ре́ген гьорт е́ндліх ауф.","Dair RAY-gen hert ENT-likh owf.","Wann hörst du mit der Arbeit auf?","Когда ты заканчиваешь работу?","Коли ти закінчуєш роботу?","When do you finish work?","Ван хёрст ду мит дер а́рбайт ауф?","Ван гьорст ду міт дер а́рбайт ауф?","Vahn herst doo mit dair AR-byt owf?"],
+  ["einladen","💌","приглашать","запрошувати","to invite",["prefix","strong"],"а́йнладен",["lade ein","lädst ein","lädt ein","laden ein","ladet ein","laden ein"],"Ich lade dich zum Kaffee ein.","Я приглашаю тебя на кофе.","Я запрошую тебе на каву.","I invite you for coffee.","Их ла́де дих цум ка́фе айн.","Іх ла́де діх цум ка́фе айн.","Ikh LAH-deh dikh tsoom KAH-feh ayn.","Wen lädst du ein?","Кого ты приглашаешь?","Кого ти запрошуєш?","Whom are you inviting?","Вен ледст ду айн?","Вен ледст ду айн?","Vayn laytst doo ayn?"],
+  ["aussehen","🪞","выглядеть","виглядати","to look / appear",["prefix","strong"],"а́усзеен",["sehe aus","siehst aus","sieht aus","sehen aus","seht aus","sehen aus"],"Du siehst heute super aus!","Ты сегодня отлично выглядишь!","Ти сьогодні чудово виглядаєш!","You look great today!","Ду зист хо́йте зу́пер аус!","Ду зіст го́йте зу́пер аус!","Doo zeest HOY-teh ZOO-per ows!","Wie sieht das Zimmer aus?","Как выглядит комната?","Як виглядає кімната?","What does the room look like?","Ви зит дас ци́мер аус?","Ві зіт дас ци́мер аус?","Vee zeet dahs TSIM-er ows?"],
+  ["ankommen","🚉","прибывать / приезжать","прибувати / приїжджати","to arrive",["prefix","strong","top"],"а́нкомен",["komme an","kommst an","kommt an","kommen an","kommt an","kommen an"],"Der Zug kommt pünktlich an.","Поезд прибывает вовремя.","Поїзд прибуває вчасно.","The train arrives on time.","Дер цуг комт пю́нктлих ан.","Дер цуг комт пю́нктліх ан.","Dair tsoog komt POONKT-likh ahn.","Wann kommst du in Graz an?","Когда ты прибываешь в Грац?","Коли ти прибуваєш у Грац?","When do you arrive in Graz?","Ван комст ду ин грац ан?","Ван комст ду ін грац ан?","Vahn komst doo in grahts ahn?"],
+  ["abfahren","🚆","отправляться / отъезжать","відправлятися / від'їжджати","to depart",["prefix","strong"],"а́бфарен",["fahre ab","fährst ab","fährt ab","fahren ab","fahrt ab","fahren ab"],"Der Bus fährt um 8 Uhr ab.","Автобус отправляется в 8 часов.","Автобус відправляється о 8 годині.","The bus departs at 8 o'clock.","Дер бус ферт ум ахт ур аб.","Дер бус ферт ум ахт ур аб.","Dair boos fairt oom ahkht oor ahp.","Wann fährt der Zug ab?","Когда отправляется поезд?","Коли відправляється поїзд?","When does the train depart?","Ван ферт дер цуг аб?","Ван ферт дер цуг аб?","Vahn fairt dair tsoog ahp?"],
+  ["abholen","🚘","забирать / встречать","забирати / зустрічати","to pick up",["prefix","top"],"а́бхолен",["hole ab","holst ab","holt ab","holen ab","holt ab","holen ab"],"Ich hole dich vom Bahnhof ab.","Я встречу тебя на вокзале.","Я зустріну тебе на вокзалі.","I'll pick you up from the station.","Их хо́ле дих фом ба́нхоф аб.","Іх го́ле діх фом ба́нгоф аб.","Ikh HOH-leh dikh fom BAHN-hof ahp.","Holst du mich um 6 Uhr ab?","Заберёшь меня в 6 часов?","Забереш мене о 6 годині?","Will you pick me up at 6?","Хольст ду мих ум зекс ур аб?","Гольст ду міх ум зекс ур аб?","Hohlst doo mikh oom zeks oor ahp?"],
+  ["vorbereiten","📝","подготавливать","готувати / підготовляти","to prepare",["prefix"],"фо́рберайтен",["bereite vor","bereitest vor","bereitet vor","bereiten vor","bereitet vor","bereiten vor"],"Ich bereite das Essen vor.","Я готовлю еду.","Я готую їжу.","I am preparing the food.","Их бера́йте дас э́сен фор.","Іх бера́йте дас е́сен фор.","Ikh beh-RY-teh dahs ES-en for.","Bereitest du dich auf die Prüfung vor?","Ты готовишься к экзамену?","Ти готуєшся до іспиту?","Are you preparing for the exam?","Бера́йтест ду дих ауф ди прю́фунг фор?","Бера́йтест ду діх ауф ді прю́фунг фор?","Beh-RY-test doo dikh owf dee PROO-foong for?"],
+  ["besuchen","🏛️","посещать / навещать","відвідувати / навідувати","to visit",["insep"],"безу́хен",["besuche","besuchst","besucht","besuchen","besucht","besuchen"],"Ich besuche meine Freunde.","Я навещаю своих друзей.","Я навідую своїх друзів.","I am visiting my friends.","Их безу́хе ма́йне фро́йнде.","Іх безу́хе ма́йне фро́йнде.","Ikh beh-ZOO-kheh MY-neh FROYN-deh.","Besuchst du uns am Sonntag?","Навестишь нас в воскресенье?","Навідаєш нас у неділю?","Will you visit us on Sunday?","Безу́хст ду унс ам зо́нтаг?","Безу́хст ду унс ам зо́нтаг?","Beh-ZOOKHST doo oons ahm ZON-tahg?"],
+  ["erzählen","📖","рассказывать","розповідати","to tell / narrate",["insep"],"эрце́лен",["erzähle","erzählst","erzählt","erzählen","erzählt","erzählen"],"Opa erzählt eine Geschichte.","Дедушка рассказывает историю.","Дідусь розповідає історію.","Grandpa tells a story.","О́па эрце́льт а́йне геши́хте.","О́па ерце́льт а́йне геші́хте.","OH-pah air-TSAYLT AY-neh ge-SHIKH-teh.","Erzählst du mir alles?","Расскажешь мне всё?","Розповіси мені все?","Will you tell me everything?","Эрце́льст ду мир а́лес?","Ерце́льст ду мір а́лес?","Air-TSAYLST doo meer AHL-es?"],
+  ["erklären","🧑‍🏫","объяснять","пояснювати","to explain",["insep"],"эркле́рен",["erkläre","erklärst","erklärt","erklären","erklärt","erklären"],"Der Lehrer erklärt die Grammatik.","Учитель объясняет грамматику.","Вчитель пояснює граматику.","The teacher explains the grammar.","Дер ле́рер эркле́рт ди грама́тик.","Дер ле́рер еркле́рт ді грама́тік.","Dair LAY-rer air-KLAIRT dee grah-MAH-tik.","Erklärst du mir das bitte?","Объяснишь мне это, пожалуйста?","Поясниш мені це, будь ласка?","Can you explain that to me?","Эркле́рст ду мир дас би́те?","Еркле́рст ду мір дас бі́те?","Air-KLAIRST doo meer dahs BIT-eh?"],
+  ["vergessen","🤦","забывать","забувати","to forget",["insep","strong"],"ферге́сен",["vergesse","vergisst","vergisst","vergessen","vergesst","vergessen"],"Ich vergesse nie deinen Geburtstag.","Я никогда не забуду твой день рождения.","Я ніколи не забуду твій день народження.","I never forget your birthday.","Их ферге́се ни да́йнен гебу́ртстаг.","Іх ферге́се ні да́йнен гебу́ртстаг.","Ikh fair-GES-eh nee DY-nen ge-BOORTS-tahg.","Vergisst du oft den Schirm?","Ты часто забываешь зонт?","Ти часто забуваєш парасольку?","Do you often forget the umbrella?","Ферги́ст ду офт ден ширм?","Фергі́ст ду офт ден шірм?","Fair-GIST doo oft dayn sheerm?"],
+  ["erinnern","🧠","напоминать / помнить (sich)","нагадувати / пам'ятати","to remind / remember",["insep"],"эри́нерн",["erinnere","erinnerst","erinnert","erinnern","erinnert","erinnern"],"Ich erinnere mich gut daran.","Я хорошо это помню.","Я добре це пам'ятаю.","I remember it well.","Их эри́нере мих гут дара́н.","Іх ері́нере міх гут дара́н.","Ikh air-IN-er-eh mikh goot dah-RAHN.","Erinnerst du dich an mich?","Ты меня помнишь?","Ти мене пам'ятаєш?","Do you remember me?","Эри́нерст ду дих ан мих?","Ері́нерст ду діх ан міх?","Air-IN-erst doo dikh ahn mikh?"],
+  ["treffen","🤝","встречать","зустрічати","to meet",["strong"],"тре́фен",["treffe","triffst","trifft","treffen","trefft","treffen"],"Ich treffe heute meine Freundin.","Я встречаю сегодня подругу.","Я зустрічаю сьогодні подругу.","I am meeting my friend today.","Их тре́фе хо́йте ма́йне фро́йндин.","Іх тре́фе го́йте ма́йне фро́йндін.","Ikh TREF-eh HOY-teh MY-neh FROYN-din.","Wann triffst du deine Kollegen?","Когда ты встречаешься с коллегами?","Коли ти зустрічаєшся з колегами?","When are you meeting your colleagues?","Ван трифст ду ма́йне коле́ген?","Ван тріфст ду мо́їх коле́г?","Vahn trifst doo MY-neh koh-LAY-gen?"],
+  ["reisen","✈️","путешествовать","подорожувати","to travel",["top"],"ра́йзен",["reise","reist","reist","reisen","reist","reisen"],"Wir reisen gern nach Italien.","Мы любим путешествовать в Италию.","Ми любимо подорожувати до Італії.","We like traveling to Italy.","Вир ра́йзен герн нах ита́лиен.","Вір ра́йзен герн нах іта́лієн.","Veer RY-zen gairn nahkh ee-TAH-lyen.","Reist du lieber mit dem Zug?","Ты предпочитаешь путешествовать поездом?","Ти віддаєш перевагу подорожам поїздом?","Do you prefer traveling by train?","Райст ду ли́бер мит дем цуг?","Райст ду лі́бер міт дем цуг?","Ryst doo LEE-ber mit daym tsoog?"],
+  ["fliegen","🛫","летать","літати","to fly",["strong"],"фли́ген",["fliege","fliegst","fliegt","fliegen","fliegt","fliegen"],"Das Flugzeug fliegt nach Wien.","Самолёт летит в Вену.","Літак летить до Відня.","The plane flies to Vienna.","Дас флу́гцойг флигт нах вин.","Дас флу́гцойг флігт нах він.","Dahs FLOOG-tsoyg fleegt nahkh veen.","Fliegst du im Sommer ans Meer?","Ты полетишь летом на море?","Ти полетиш влітку на море?","Are you flying to the sea in summer?","Флигст ду им зо́мер анс мер?","Флігст ду ім зо́мер анс мер?","Fleegst doo im ZOM-er ahns mair?"],
+  ["schwimmen","🏊","плавать","плавати","to swim",["strong"],"шви́мен",["schwimme","schwimmst","schwimmt","schwimmen","schwimmt","schwimmen"],"Im Sommer schwimme ich im See.","Летом я плаваю в озере.","Влітку я плаваю в озері.","In summer I swim in the lake.","Им зо́мер шви́ме их им зе.","Ім зо́мер шві́ме іх ім зе.","Im ZOM-er SHVIM-eh ikh im zay.","Schwimmst du gern?","Ты любишь плавать?","Ти любиш плавати?","Do you like swimming?","Швимст ду герн?","Швімст ду герн?","Shvimst doo gairn?"],
+  ["kochen","🍳","готовить еду","готувати їжу","to cook",["top"],"ко́хен",["koche","kochst","kocht","kochen","kocht","kochen"],"Ich koche heute Suppe.","Я готовлю сегодня суп.","Я готую сьогодні суп.","I am cooking soup today.","Их ко́хе хо́йте зу́пе.","Іх ко́хе го́йте зу́пе.","Ikh KOKH-eh HOY-teh ZOOP-eh.","Kochst du gern?","Ты любишь готовить?","Ти любиш готувати?","Do you like cooking?","Кохст ду герн?","Кохст ду герн?","Kokhst doo gairn?"],
+  ["waschen","🧼","мыть / стирать","мити / прати","to wash",["strong"],"ва́шен",["wasche","wäschst","wäscht","waschen","wascht","waschen"],"Ich wasche mir die Hände.","Я мою руки.","Я мию руки.","I wash my hands.","Их ва́ше мир ди хе́нде.","Іх ва́ше мір ді ге́нде.","Ikh VAH-sheh meer dee HEN-deh.","Wäschst du heute die Wäsche?","Ты сегодня стираешь бельё?","Ти сьогодні переш білизну?","Are you washing the laundry today?","Вешст ду хо́йте ди ве́ше?","Вешст ду го́йте ді ве́ше?","Veshst doo HOY-teh dee VESH-eh?"],
+  ["putzen","🧹","чистить / убирать","чистити / прибирати","to clean",["top"],"пу́цен",["putze","putzt","putzt","putzen","putzt","putzen"],"Am Samstag putze ich die Wohnung.","В субботу я убираю квартиру.","У суботу я прибираю квартиру.","On Saturday I clean the apartment.","Ам за́мстаг пу́це их ди во́нунг.","Ам за́мстаг пу́це іх ді во́нунг.","Ahm ZAHMS-tahg POOT-seh ikh dee VOH-noong.","Putzt du dir die Zähne?","Ты чистишь зубы?","Ти чистиш зуби?","Are you brushing your teeth?","Пуцт ду дир ди це́не?","Пуцт ду дір ді це́не?","Pootst doo deer dee TSAY-neh?"],
+  ["anziehen","🧥","надевать","одягати","to put on (clothes)",["prefix","strong"],"а́нциен",["ziehe an","ziehst an","zieht an","ziehen an","zieht an","ziehen an"],"Ich ziehe eine Jacke an.","Я надеваю куртку.","Я одягаю куртку.","I put on a jacket.","Их ци́е а́йне я́ке ан.","Іх ци́е а́йне я́ке ан.","Ikh TSEE-eh AY-neh YAHK-eh ahn.","Ziehst du heute den Mantel an?","Ты наденешь сегодня пальто?","Ти одягнеш сьогодні пальто?","Are you putting on the coat today?","Цист ду хо́йте ден ма́нтель ан?","Цист ду го́йте ден ма́нтель ан?","Tseest doo HOY-teh dayn MAHN-tel ahn?"],
+  ["ausziehen","👟","снимать (одежду)","знімати (одяг)","to take off (clothes)",["prefix","strong"],"а́усциен",["ziehe aus","ziehst aus","zieht aus","ziehen aus","zieht aus","ziehen aus"],"Ich ziehe die Schuhe aus.","Я снимаю обувь.","Я знімаю взуття.","I take off my shoes.","Их ци́е ди шу́е аус.","Іх ци́е ді шу́е аус.","Ikh TSEE-eh dee SHOO-eh ows.","Ziehst du bitte die Jacke aus?","Снимешь, пожалуйста, куртку?","Знімеш, будь ласка, куртку?","Will you take off your jacket?","Цист ду би́те ди я́ке аус?","Цист ду бі́те ді я́ке аус?","Tseest doo BIT-eh dee YAHK-eh ows?"],
+  ["wechseln","💱","менять / обменивать","міняти / обмінювати","to change / exchange",[],"ве́ксельн",["wechsle","wechselst","wechselt","wechseln","wechselt","wechseln"],"Ich möchte Euro wechseln.","Я хотел бы обменять евро.","Я хотів би обміняти євро.","I would like to exchange euros.","Их мё́хте о́йро ве́ксельн.","Іх мьо́хте о́йро ве́ксельн.","Ikh MERKH-teh OY-roh VEK-seln.","Wo wechselt man hier Geld?","Где здесь меняют деньги?","Де тут міняють гроші?","Where do you exchange money here?","Во ве́ксельт ман хир гельд?","Во ве́ксельт ман гір гельд?","Voh VEK-selt mahn heer gelt?"],
+  ["probieren","🥄","пробовать (на вкус / вещь)","пробувати / куштувати","to try / taste",[],"проби́рен",["probiere","probierst","probiert","probieren","probiert","probieren"],"Ich probiere den Apfelstrudel.","Я пробую яблочный штрудель.","Я куштую яблучний штрудель.","I am trying the apple strudel.","Их проби́ре ден а́пфельштрудель.","Іх пробі́ре ден а́пфельштрудель.","Ikh proh-BEE-reh dayn AP-fel-shtroo-del.","Probierst du die Suppe?","Попробуешь суп?","Скуштуєш суп?","Will you taste the soup?","Проби́рст ду ди зу́пе?","Пробі́рст ду ді зу́пе?","Proh-BEERST doo dee ZOOP-eh?"],
+  ["versuchen","🧗","пытаться / стараться","намагатися / старатися","to try / attempt",["insep"],"ферзу́хен",["versuche","versuchst","versucht","versuchen","versucht","versuchen"],"Ich versuche, es zu verstehen.","Я пытаюсь это понять.","Я намагаюся це зрозуміти.","I am trying to understand it.","Их ферзу́хе, эс цу ферште́ен.","Іх ферзу́хе, ес цу ферште́ен.","Ikh fair-ZOO-kheh, es tsoo fair-SHTAY-en.","Versuchst du es noch einmal?","Попытаешься ещё раз?","Спробуєш ще раз?","Will you try it one more time?","Ферзу́хст ду эс нох а́йнмаль?","Ферзу́хст ду ес нох а́йнмаль?","Fair-ZOOKHST doo es nokh AYN-mahl?"],
+  ["gewinnen","🏆","выигрывать / побеждать","вигравати / перемагати","to win",["insep","strong"],"геви́нен",["gewinne","gewinnst","gewinnt","gewinnen","gewinnt","gewinnen"],"Unsere Mannschaft gewinnt heute.","Наша команда сегодня выигрывает.","Наша команда сьогодні виграє.","Our team is winning today.","У́нзере ма́ншафт геви́нт хо́йте.","У́нзере ма́ншафт геві́нт го́йте.","OON-zeh-reh MAHN-shahft ge-VINT HOY-teh.","Gewinnst du oft beim Spielen?","Ты часто выигрываешь в играх?","Ти часто виграєш в іграх?","Do you often win at games?","Геви́нст ду офт байм шпи́лен?","Геві́нст ду офт байм шпі́лен?","Ge-VINST doo oft bym SHPEE-len?"],
+  ["verlieren","📉","терять / проигрывать","втрачати / програвати","to lose",["insep","strong"],"ферли́рен",["verliere","verlierst","verliert","verlieren","verliert","verlieren"],"Ich verliere oft meinen Kugelschreiber.","Я часто теряю свою ручку.","Я часто гублю свою ручку.","I often lose my pen.","Их ферли́ре офт ма́йнен ку́гельшрайбер.","Іх ферлі́ре офт ма́йнен ку́гельшрайбер.","Ikh fair-LEE-reh oft MY-nen KOO-gel-shry-ber.","Verlierst du nie die Geduld?","Ты никогда не теряешь терпение?","Ти ніколи не втрачаєш терпіння?","Do you never lose patience?","Ферли́рст ду ни ди геду́льд?","Ферлі́рст ду ні ді геду́льд?","Fair-LEERST doo nee dee ge-DOOLT?"],
+  ["schenken","🎀","дарить","дарувати","to gift / give as present",[],"ше́нкен",["schenke","schenkst","schenkt","schenken","schenkt","schenken"],"Ich schenke meiner Mutter Blumen.","Я дарю маме цветы.","Я дарую мамі квіти.","I give my mother flowers.","Их ше́нке ма́йнер му́тер блу́мен.","Іх ше́нке ма́йнер му́тер блу́мен.","Ikh SHENG-keh MY-ner MOOT-er BLOO-men.","Was schenkst du ihm?","Что ты ему подаришь?","Що ти йому подаруєш?","What are you giving him?","Вас ше́нкст ду им?","Вас ше́нкст ду ім?","Vahs shengkst doo eem?"],
+  ["ausleihen","📚","одалживать / брать напрокат","позичати / брати напрокат","to borrow / lend",["prefix","strong"],"а́услайен",["leihe aus","leihst aus","leiht aus","leihen aus","leiht aus","leihen aus"],"Ich leihe mir ein Buch aus.","Я беру книгу в библиотеке.","Я беру книжку в бібліотеці.","I borrow a book.","Их ла́йе мир айн бух аус.","Іх ла́йе мір айн бух аус.","Ikh LY-eh meer ayn bookh ows.","Leihst du mir deinen Stift aus?","Одолжишь мне свою ручку?","Позичиш мені свою ручку?","Will you lend me your pen?","Лайст ду мир да́йнен штифт аус?","Лайст ду мір да́йнен штіфт аус?","Lyst doo meer DY-nen shtift ows?"],
+  ["mieten","🔑","арендовать / снимать","орендувати / винаймати","to rent",["top"],"ми́тен",["miete","mietest","mietet","mieten","mietet","mieten"],"Wir mieten eine Wohnung in Graz.","Мы снимаем квартиру в Граце.","Ми винаймаємо квартиру в Граці.","We rent an apartment in Graz.","Вир ми́тен а́йне во́нунг ин грац.","Вір мі́тен а́йне во́нунг ін грац.","Veer MEE-ten AY-neh VOH-noong in grahts.","Mietet ihr ein Auto?","Вы арендуете машину?","Ви орендуєте машину?","Are you renting a car?","Ми́тет ир айн а́уто?","Мі́тет ір айн а́уто?","MEE-tet eer ayn OW-toh?"],
+  ["verdienen","💵","зарабатывать","заробляти","to earn",["insep"],"ферди́нен",["verdiene","verdienst","verdient","verdienen","verdient","verdienen"],"Er verdient gut als Ingenieur.","Он хорошо зарабатывает как инженер.","Він добре заробляє як інженер.","He earns well as an engineer.","Эр ферди́нт гут альс инженьё́р.","Ер ферді́нт гут альс інженьо́р.","Air fair-DEENT goot ahls in-zhe-NYER.","Wie viel verdient man dort?","Сколько там зарабатывают?","Скільки там заробляють?","How much does one earn there?","Ви филь ферди́нт ман дорт?","Ві філь ферді́нт ман дорт?","Vee feel fair-DEENT mahn dort?"],
+  ["sparen","🐷","экономить / копить","економити / заощаджувати","to save (money)",[],"шпа́рен",["spare","sparst","spart","sparen","spart","sparen"],"Ich spare Geld für den Urlaub.","Я коплю деньги на отпуск.","Я заощаджую гроші на відпустку.","I am saving money for vacation.","Их шпа́ре гельд фюр ден у́рлауб.","Іх шпа́ре гельд фюр ден у́рлауб.","Ikh SHPAH-reh gelt foor dayn OOR-lowp.","Sparst du für ein neues Handy?","Ты копишь на новый телефон?","Ти збираєш на новий телефон?","Are you saving for a new phone?","Шпарст ду фюр айн но́йес хе́нди?","Шпарст ду фюр айн но́ве ге́нді?","Shparst doo foor ayn NOY-es HEN-dee?"],
+  ["ausgeben","💸","тратить (деньги)","витрачати (гроші)","to spend (money)",["prefix","strong"],"а́усгебен",["gebe aus","gibst aus","gibt aus","geben aus","gebt aus","geben aus"],"Ich gebe nicht viel Geld aus.","Я не трачу много денег.","Я не витрачаю багато грошей.","I don't spend much money.","Их ге́бе нихт филь гельд аус.","Іх ге́бе ніхт філь гельд аус.","Ikh GAY-beh nikht feel gelt ows.","Gibst du viel für Essen aus?","Ты много тратишь на еду?","Ти багато витрачаєш на їжу?","Do you spend a lot on food?","Гибст ду филь фюр э́сен аус?","Гібст ду філь фюр е́сен аус?","Geept doo feel foor ES-en ows?"],
+  ["bestellen","🧾","заказывать","замовляти","to order",["insep","top"],"беште́лен",["bestelle","bestellst","bestellt","bestellen","bestellt","bestellen"],"Ich bestelle eine Pizza.","Я заказываю пиццу.","Я замовляю піцу.","I am ordering a pizza.","Их беште́ле а́йне пи́ца.","Іх беште́ле а́йне пі́ца.","Ikh beh-SHTEL-eh AY-neh PIT-sah.","Was bestellst du zu trinken?","Что ты закажешь попить?","Що ти замовиш попити?","What are you ordering to drink?","Вас беште́льст ду цу три́нкен?","Вас беште́льст ду цу трі́нкен?","Vahs beh-SHTELST doo tsoo TRING-ken?"],
+  ["buchen","🏨","бронировать","бронювати","to book / reserve",[],"бу́хен",["buche","buchst","bucht","buchen","bucht","buchen"],"Wir buchen ein Hotelzimmer.","Мы бронируем номер в отеле.","Ми бронюємо номер у готелі.","We book a hotel room.","Вир бу́хен айн хоте́льцимер.","Вір бу́хен айн готе́льцімер.","Veer BOO-khen ayn hoh-TEL-tsim-er.","Buchst du den Flug online?","Ты бронируешь рейс онлайн?","Ти бронюєш рейс онлайн?","Are you booking the flight online?","Бухст ду ден флуг о́нлайн?","Бухст ду ден флуг о́нлайн?","Bookhst doo dayn floog ON-lyn?"],
+  ["anmelden","📋","записываться / регистрироваться","записуватися / реєструватися","to register / sign up",["prefix"],"а́нмельден",["melde an","meldest an","meldet an","melden an","meldet an","melden an"],"Ich melde mich zum Deutschkurs an.","Я записываюсь на курс немецкого.","Я записуюся на курс німецької.","I am signing up for the German course.","Их ме́льде мих цум до́йчкурс ан.","Іх ме́льде міх цум до́йчкурс ан.","Ikh MEL-deh mikh tsoom DOYTSH-koors ahn.","Meldest du dich auch an?","Ты тоже запишешься?","Ти теж запишешся?","Are you signing up too?","Ме́льдест ду дих аух ан?","Ме́льдест ду діх аух ан?","MEL-dest doo dikh owkh ahn?"],
+  ["gefallen","😍","нравиться","подобатися","to please / like",["insep","strong"],"гефа́лен",["gefalle","gefällst","gefällt","gefallen","gefallt","gefallen"],"Wien gefällt mir sehr gut.","Вена мне очень нравится.","Відень мені дуже подобається.","I like Vienna very much.","Вин гефе́льт мир зер гут.","Він гефе́льт мір зер гут.","Veen ge-FELT meer zair goot.","Gefällt dir die Wohnung?","Тебе нравится квартира?","Тобі подобається квартира?","Do you like the apartment?","Гефе́льт дир ди во́нунг?","Гефе́льт дір ді во́нунг?","Ge-FELT deer dee VOH-noong?"],
+  ["fehlen","❓","не хватать / отсутствовать","бракувати / бути відсутнім","to be missing / absent",[],"фе́лен",["fehle","fehlst","fehlt","fehlen","fehlt","fehlen"],"Mir fehlt noch ein Euro.","Мне не хватает ещё одного евро.","Мені бракує ще одного євро.","I am still missing one euro.","Мир фельт нох айн о́йро.","Мір фельт нох айн о́йро.","Meer faylt nokh ayn OY-roh.","Was fehlt dir?","Чего тебе не хватает? (Что болит?)","Чого тобі бракує? (Що болить?)","What is wrong / missing?","Вас фельт дир?","Вас фельт дір?","Vahs faylt deer?"],
+  ["passen","👌","подходить / быть впору","підходити / пасувати","to fit / suit",[],"па́сен",["passe","passt","passt","passen","passt","passen"],"Die Schuhe passen mir gut.","Туфли мне хорошо подходят.","Черевики мені добре підходять.","The shoes fit me well.","Ди шу́е па́сен мир гут.","Ді шу́е па́сен мір гут.","Dee SHOO-eh PAHS-en meer goot.","Passt dir morgen um 10 Uhr?","Тебе подходит завтра в 10 часов?","Тобі підходить завтра о 10 годині?","Does tomorrow at 10 suit you?","Паст дир мо́рген ум цен ур?","Паст дір мо́рген ум цен ур?","Pahst deer MOR-gen oom tsayn oor?"],
+  ["funktionieren","⚙️","работать / функционировать","працювати / функціонувати","to work / function",[],"функциони́рен",["funktioniere","funktionierst","funktioniert","funktionieren","funktioniert","funktionieren"],"Das WLAN funktioniert wieder.","Wi-Fi снова работает.","Wi-Fi знову працює.","The Wi-Fi is working again.","Дас ве́лан функциони́рт ви́дер.","Дас ве́лан функціоні́рт ві́дер.","Dahs VAY-lahn foonk-tsyoh-NEERT VEE-der.","Funktioniert dein Handy?","Твой телефон работает?","Твій телефон працює?","Does your phone work?","Функциони́рт дайн хе́нди?","Функціоні́рт дайн ге́нді?","Foonk-tsyoh-NEERT dyn HEN-dee?"],
+  ["regnen","🌧️","идти (о дожде)","іти (про дощ)","to rain",[],"ре́гнен",["regne","regnest","regnet","regnen","regnet","regnen"],"Heute regnet es den ganzen Tag.","Сегодня целый день идёт дождь.","Сьогодні цілий день іде дощ.","Today it is raining all day.","Хо́йте ре́гнет эс ден га́нцен таг.","Го́йте ре́гнет ес ден га́нцен таг.","HOY-teh RAYG-net es dayn GAHN-tsen tahg.","Regnet es draußen?","На улице идёт дождь?","Надворі іде дощ?","Is it raining outside?","Ре́гнет эс дра́усен?","Ре́гнет эс дра́усен?","RAYG-net es DROW-sen?"],
+  ["scheinen","☀️","светить / казаться","світити / здаватися","to shine / seem",["strong"],"ша́йнен",["scheine","scheinst","scheint","scheinen","scheint","scheinen"],"Die Sonne scheint heute warm.","Солнце светит сегодня тепло.","Сонце світить сьогодні тепло.","The sun is shining warmly today.","Ди зо́не шайнт хо́йте варм.","Ді зо́не шайнт го́йте варм.","Dee ZON-eh shynt HOY-teh varm.","Scheint heute die Sonne?","Сегодня светит солнце?","Сьогодні світить сонце?","Is the sun shining today?","Шайнт хо́йте ди зо́не?","Шайнт го́йте ді зо́не?","Shynt HOY-teh dee ZON-eh?"],
+  ["weinen","😢","плакать","плакати","to cry",[],"ва́йнен",["weine","weinst","weint","weinen","weint","weinen"],"Das Baby weint.","Малыш плачет.","Малюк плаче.","The baby is crying.","Дас бе́йби вайнт.","Дас бе́йбі вайнт.","Dahs BAY-bee vynt.","Warum weint das Kind?","Почему ребёнок плачет?","Чому дитина плаче?","Why is the child crying?","Вару́м вайнт дас кинд?","Вару́м вайнт дас кінд?","Vah-ROOM vynt dahs kint?"],
+  ["lachen","😄","смеяться","сміятися","to laugh",[],"ла́хен",["lache","lachst","lacht","lachen","lacht","lachen"],"Wir lachen viel zusammen.","Мы много смеёмся вместе.","Ми багато сміємося разом.","We laugh a lot together.","Вир ла́хен филь цуза́мен.","Вір ла́хен філь цуза́мен.","Veer LAKH-en feel tsoo-ZAHM-en.","Warum lachst du?","Почему ты смеёшься?","Чому ти смієшся?","Why are you laughing?","Вару́м лахст ду?","Вару́м лахст ду?","Vah-ROOM lakhst doo?"],
+  ["fühlen","💓","чувствовать","відчувати","to feel",[],"фю́лен",["fühle","fühlst","fühlt","fühlen","fühlt","fühlen"],"Ich fühle mich heute fit.","Я чувствую себя сегодня бодрым.","Я почуваюся сьогодні бадьорим.","I feel fit today.","Их фю́ле мих хо́йте фит.","Іх фю́ле міх го́йте фіт.","Ikh FOO-leh mikh HOY-teh fit.","Wie fühlst du dich?","Как ты себя чувствуешь?","Як ти почуваєшся?","How do you feel?","Ви фюльст ду дих?","Ві фюльст ду діх?","Vee foolst doo dikh?"],
+  ["wünschen","🌠","желать","бажати","to wish",[],"вю́ншен",["wünsche","wünschst","wünscht","wünschen","wünscht","wünschen"],"Ich wünsche dir alles Gute!","Я желаю тебе всего хорошего!","Я бажаю тобі всього найкращого!","I wish you all the best!","Их вю́нше дир а́лес гу́те!","Іх вю́нше дір а́лес гу́те!","Ikh VOON-sheh deer AHL-es GOO-teh!","Was wünschst du dir zum Geburtstag?","Что ты желаешь себе на день рождения?","Чого ти бажаєш собі на день народження?","What do you wish for your birthday?","Вас вюншст ду дир цум гебу́ртстаг?","Вас вюншст ду дір цум гебу́ртстаг?","Vahs voonshst doo deer tsoom ge-BOORTS-tahg?"],
+  ["hoffen","🤞","надеяться","сподіватися","to hope",[],"хо́фен",["hoffe","hoffst","hofft","hoffen","hofft","hoffen"],"Ich hoffe, alles klappt.","Я надеюсь, всё получится.","Я сподіваюся, все вдасться.","I hope everything works out.","Их хо́фе, а́лес клапт.","Іх го́фе, а́лес клапт.","Ikh HOF-eh, AHL-es klahpt.","Hoffst du auf gutes Wetter?","Ты надеешься на хорошую погоду?","Ти сподіваєшся на гарну погоду?","Are you hoping for good weather?","Хофст ду ауф гу́тес ве́тер?","Гофст ду ауф гу́тес ве́тер?","Hofst doo owf GOO-tes VET-er?"],
+  ["planen","🗓️","планировать","планувати","to plan",[],"пла́нен",["plane","planst","plant","planen","plant","planen"],"Wir planen eine Reise.","Мы планируем поездку.","Ми плануємо подорож.","We are planning a trip.","Вир пла́нен а́йне ра́йзе.","Вір пла́нен а́йне ра́йзе.","Veer PLAH-nen AY-neh RY-zeh.","Was planst du für den Sommer?","Что ты планируешь на лето?","Що ти плануєш на літо?","What are you planning for summer?","Вас планст ду фюр ден зо́мер?","Вас планст ду фюр ден зо́мер?","Vahs plahnst doo foor dayn ZOM-er?"],
+  ["entscheiden","⚖️","решать / принимать решение","вирішувати","to decide",["insep","strong"],"энтша́йден",["entscheide","entscheidest","entscheidet","entscheiden","entscheidet","entscheiden"],"Ich entscheide das morgen.","Я решу это завтра.","Я вирішу це завтра.","I will decide that tomorrow.","Их энтша́йде дас мо́рген.","Іх энтша́йде дас мо́рген.","Ikh ent-SHY-deh dahs MOR-gen.","Hast du dich schon entschieden?","Ты уже принял решение?","Ти вже ухвалив рішення?","Have you decided yet?","Хаст ду дих шон энтши́ден?","Гаст ду діх шон ентші́ден?","Hahst doo dikh shohn ent-SHEE-den?"],
+  ["wählen","☑️","выбирать / голосовать","обирати / голосувати","to choose / vote",[],"ве́лен",["wähle","wählst","wählt","wählen","wählt","wählen"],"Ich wähle das Menü Nummer zwei.","Я выбираю меню номер два.","Я обираю меню номер два.","I choose menu number two.","Их ве́ле дас меню́ ну́мер цвай.","Іх ве́ле дас меню́ ну́мер цвай.","Ikh VAY-leh dahs meh-NOO NOOM-er tsvy.","Welche Farbe wählst du?","Какой цвет ты выберешь?","Який колір ти обереш?","Which color do you choose?","Ве́льхе фа́рбе вельст ду?","Ве́льхе фа́рбе вельст ду?","VEL-kheh FAR-beh vaylst doo?"],
+  ["übersetzen","🌐","переводить (текст)","перекладати","to translate",["insep"],"юберзе́цен",["übersetze","übersetzt","übersetzt","übersetzen","übersetzt","übersetzen"],"Ich übersetze den Satz.","Я перевожу предложение.","Я перекладаю речення.","I translate the sentence.","Их юберзе́це ден зац.","Іх юберзе́це ден зац.","Ikh oo-ber-ZET-seh dayn zahts.","Übersetzt du das Wort bitte?","Переведёшь это слово, пожалуйста?","Перекладеш це слово, будь ласка?","Will you translate this word?","Юберзе́цт ду дас ворт би́те?","Юберзе́цт ду дас ворт бі́те?","Oo-ber-ZETST doo dahs vort BIT-eh?"],
+  ["wiederholen","🔁","повторять","повторювати","to repeat",["insep"],"видерхо́лен",["wiederhole","wiederholst","wiederholt","wiederholen","wiederholt","wiederholen"],"Ich wiederhole die neuen Wörter.","Я повторяю новые слова.","Я повторюю нові слова.","I repeat the new words.","Их видерхо́ле ди но́йен вё́ртер.","Іх відерго́ле ді но́ві слова́.","Ikh vee-der-HOH-leh dee NOY-en VER-ter.","Wiederholen Sie das bitte!","Повторите это, пожалуйста!","Повторіть це, будь ласка!","Please repeat that!","Видерхо́лен зи дас би́те!","Відерго́лен зі дас бі́те!","Vee-der-HOH-len zee dahs BIT-eh!"],
+  ["üben","🎯","упражняться / практиковаться","вправлятися / практикуватися","to practice",[],"ю́бен",["übe","übst","übt","üben","übt","üben"],"Ich übe jeden Abend Verben.","Я каждый вечер тренирую глаголы.","Я щовечора треную дієслова.","I practice verbs every evening.","Их ю́бе йе́ден а́бенд ве́рбен.","Іх ю́бе є́ден а́бенд ве́рбен.","Ikh OO-beh YAY-den AH-bent VAIR-ben.","Übst du oft Aussprache?","Ты часто тренируешь произношение?","Ти часто тренуєш вимову?","Do you often practice pronunciation?","Юбст ду офт а́усшпрахе?","Юбст ду офт а́усшпрахе?","Oobst doo oft OWS-shprah-kheh?"],
+  ["prüfen","✔️","проверять / экзаменовать","перевіряти / екзаменувати","to check / test",[],"прю́фен",["prüfe","prüfst","prüft","prüfen","prüft","prüfen"],"Ich prüfe noch einmal meine E-Mail.","Я ещё раз проверяю своё письмо.","Я ще раз перевіряю свого листа.","I check my email one more time.","Их прю́фе нох а́йнмаль ма́йне и́мейл.","Іх прю́фе нох а́йнмаль мо́го листа́.","Ikh PROO-feh nokh AYN-mahl MY-neh EE-mayl.","Prüfst du die Tickets?","Ты проверишь билеты?","Ти перевіриш квитки?","Will you check the tickets?","Прюфст ду ди ти́кетс?","Прюфст ду ді ті́кетс?","Proofst doo dee TIK-ets?"],
+  ["passieren","❗","случаться / происходить","траплятися / відбуватися","to happen",[],"паси́рен",["passiere","passierst","passiert","passieren","passiert","passieren"],"Das passiert manchmal.","Такое иногда случается.","Таке іноді трапляється.","That happens sometimes.","Дас паси́рт ма́нхмаль.","Дас пасі́рт ма́нхмаль.","Dahs pah-SEERT MAHNKH-mahl.","Was ist passiert?","Что случилось?","Що трапилося?","What happened?","Вас ист паси́рт?","Вас іст пасі́рт?","Vahs ist pah-SEERT?"],
+  ["geschehen","📰","происходить","відбуватися","to occur / happen",["insep","strong"],"геше́ен",["geschehe","geschiehst","geschieht","geschehen","gescheht","geschehen"],"Hier geschieht nicht viel.","Здесь мало что происходит.","Тут мало що відбувається.","Not much happens here.","Хир геши́т нихт филь.","Гір геші́т ніхт філь.","Heer ge-SHEET nikht feel.","Was geschieht dort?","Что там происходит?","Що там відбувається?","What is happening there?","Вас геши́т дорт?","Вас геші́т дорт?","Vahs ge-SHEET dort?"],
+  ["tragen","🎒","носить / нести","носити / нести","to carry / wear",["strong"],"тра́ген",["trage","trägst","trägt","tragen","tragt","tragen"],"Ich trage gern Jeans.","Я люблю носить джинсы.","Я люблю носити джинси.","I like wearing jeans.","Их тра́ге герн джинс.","Іх тра́ге герн джінс.","Ikh TRAH-geh gairn jeens.","Trägst du eine Brille?","Ты носишь очки?","Ти носиш окуляри?","Do you wear glasses?","Трегст ду а́йне бри́ле?","Трегст ду а́йне брі́ле?","Traygst doo AY-neh BRIL-eh?"],
+  ["ziehen","🧲","тянуть / переезжать","тягнути / переїжджати","to pull / move",["strong"],"ци́ен",["ziehe","ziehst","zieht","ziehen","zieht","ziehen"],"Wir ziehen nächste Woche um.","Мы переезжаем на следующей неделе.","Ми переїжджаємо наступного тижня.","We are moving next week.","Вир ци́ен не́хсте во́хе ум.","Вір ци́ен не́хсте во́хе ум.","Veer TSEE-en NAYKH-steh VOKH-eh oom.","Ziehst du bitte an der Tür?","Потянешь дверь на себя?","Потягнеш двері на себе?","Will you pull the door?","Цист ду би́те ан дер тюр?","Цист ду бі́те ан дер тюр?","Tseest doo BIT-eh ahn dair toor?"],
+  ["bauen","🏗️","строить","будувати","to build",[],"ба́уен",["baue","baust","baut","bauen","baut","bauen"],"Sie bauen ein neues Haus.","Они строят новый дом.","Вони будують новий будинок.","They are building a new house.","Зи ба́уен айн но́йес ха́ус.","Зі ба́уен айн но́вий буди́нок.","Zee BOW-en ayn NOY-es hows.","Baut ihr eine Garage?","Вы строите гараж?","Ви будуєте гараж?","Are you building a garage?","Баут ир а́йне гара́же?","Баут ір а́йне гара́же?","Bowt eer AY-neh gah-RAH-zheh?"],
+  ["reparieren","🔧","чинить / ремонтировать","лагодити / ремонтувати","to repair",[],"репари́рен",["repariere","reparierst","repariert","reparieren","repariert","reparieren"],"Ich repariere mein Fahrrad.","Я чиню свой велосипед.","Я лагоджу свій велосипед.","I am repairing my bicycle.","Их репари́ре майн фа́рад.","Іх репарі́ре майн фа́рад.","Ikh reh-pah-REE-reh myn FAHR-raht.","Reparierst du das selbst?","Ты сам это чинишь?","Ти сам це лагодиш?","Are you repairing that yourself?","Репари́рст ду дас зельбст?","Репарі́рст ду дас зельбст?","Reh-pah-REERST doo dahs zelpst?"],
+  ["schicken","📨","отправлять / посылать","надсилати / відправляти","to send",["top"],"ши́кен",["schicke","schickst","schickt","schicken","schickt","schicken"],"Ich schicke dir das Foto.","Я отправлю тебе фото.","Я надішлю тобі фото.","I'll send you the photo.","Их ши́ке дир дас фо́то.","Іх ші́ке дір дас фо́то.","Ikh SHIK-eh deer dahs FOH-toh.","Schickst du mir die Adresse?","Пришлёшь мне адрес?","Надішлеш мені адресу?","Will you send me the address?","Шикст ду мир ди адре́се?","Шікст ду мір ді адре́се?","Shikst doo meer dee ah-DRES-eh?"],
+  ["schmecken","😋","быть вкусным / нравиться (о еде)","смакувати","to taste good",["top"],"шме́кен",["schmecke","schmeckst","schmeckt","schmecken","schmeckt","schmecken"],"Die Suppe schmeckt sehr gut.","Суп очень вкусный.","Суп дуже смачний.","The soup tastes very good.","Ди зу́пе шмект зер гут.","Ді зу́пе шмект зер гут.","Dee ZOOP-eh shmekt zair goot.","Schmeckt dir der Kuchen?","Тебе нравится пирог?","Тобі смакує пиріг?","Do you like the cake?","Шмект дир дер ку́хен?","Шмект дір дер ку́хен?","Shmekt deer dair KOO-khen?"],
+  ["wehtun","🤕","болеть (причинять боль)","боліти","to hurt",["prefix","strong"],"ве́тун",["tue weh","tust weh","tut weh","tun weh","tut weh","tun weh"],"Mein Rücken tut weh.","У меня болит спина.","У мене болить спина.","My back hurts.","Майн рю́кен тут ве.","Майн рю́кен тут ве.","Myn ROOK-en toot vay.","Was tut dir weh?","Что у тебя болит?","Що у тебе болить?","What hurts?","Вас тут дир ве?","Вас тут дір ве?","Vahs toot deer vay?"],
+  ["aufwachen","🌅","просыпаться","прокидатися","to wake up",["prefix"],"а́уфвахен",["wache auf","wachst auf","wacht auf","wachen auf","wacht auf","wachen auf"],"Ich wache immer früh auf.","Я всегда просыпаюсь рано.","Я завжди прокидаюся рано.","I always wake up early.","Их ва́хе и́мер фрю ауф.","Іх ва́хе і́мер фрю ауф.","Ikh VAH-kheh IM-er froo owf.","Wann wachst du auf?","Когда ты просыпаешься?","Коли ти прокидаєшся?","When do you wake up?","Ван вахст ду ауф?","Ван вахст ду ауф?","Vahn vahkhst doo owf?"],
+  ["einschlafen","💤","засыпать","засинати","to fall asleep",["prefix","strong"],"а́йншлафен",["schlafe ein","schläfst ein","schläft ein","schlafen ein","schlaft ein","schlafen ein"],"Ich schlafe abends schnell ein.","Вечером я быстро засыпаю.","Увечері я швидко засинаю.","I fall asleep quickly at night.","Их шла́фе а́бендс шнель айн.","Іх шла́фе а́бендс шнель айн.","Ikh SHLAH-feh AH-bents shnel ayn.","Schläfst du im Zug leicht ein?","Ты легко засыпаешь в поезде?","Ти легко засинаєш у поїзді?","Do you fall asleep easily on the train?","Шле́фст ду им цуг лайхт айн?","Шле́фст ду ім цуг лайхт айн?","Shlayfst doo im tsoog lykht ayn?"],
+  ["einsteigen","🚌","садиться (в транспорт)","сідати (у транспорт)","to get on / board",["prefix","strong"],"а́йнштайген",["steige ein","steigst ein","steigt ein","steigen ein","steigt ein","steigen ein"],"Wir steigen hier in die Straßenbahn ein.","Мы садимся здесь в трамвай.","Ми сідаємо тут у трамвай.","We get on the tram here.","Вир шта́йген хир ин ди штра́сенбан айн.","Вір шта́йген гір ін ді штра́сенбан айн.","Veer SHTY-gen heer in dee SHTRAHS-en-bahn ayn.","Steigst du vorne ein?","Ты садишься спереди?","Ти сідаєш спереду?","Are you getting on at the front?","Штайгст ду фо́рне айн?","Штайгст ду фо́рне айн?","Shtygst doo FOR-neh ayn?"],
+  ["aussteigen","🚏","выходить (из транспорта)","виходити (з транспорту)","to get off / exit",["prefix","strong"],"а́усштайген",["steige aus","steigst aus","steigt aus","steigen aus","steigt aus","steigen aus"],"Ich steige am Hauptbahnhof aus.","Я выхожу на главном вокзале.","Я виходжу на головному вокзалі.","I get off at the main station.","Их шта́йге ам ха́уптбанхоф аус.","Іх шта́йге ам га́уптбангоф аус.","Ikh SHTY-geh ahm HOWPT-bahn-hof ows.","Wo müssen wir aussteigen?","Где нам нужно выходить?","Де нам треба виходити?","Where do we have to get off?","Во мю́сен вир а́усштайген?","Во мю́сен вір а́усштайген?","Voh MOOS-en veer OWS-shty-gen?"],
+  ["umsteigen","🔄","пересаживаться (транспорт)","пересідати (транспорт)","to transfer / change",["prefix","strong"],"у́мштайген",["steige um","steigst um","steigt um","steigen um","steigt um","steigen um"],"In Linz müssen wir umsteigen.","В Линце нам нужно пересесть.","У Лінці нам треба пересісти.","In Linz we have to change trains.","Ин линц мю́сен вир у́мштайген.","Ін лінц мю́сен вір у́мштайген.","In lints MOOS-en veer OOM-shty-gen.","Steigst du am Jakominiplatz um?","Ты пересаживаешься на Якоминиплац?","Ти пересідаєш на Якомініплац?","Do you transfer at Jakominiplatz?","Штайгст ду ам якоми́ниплац ум?","Штайгст ду ам якомі́ніплац ум?","Shtygst doo ahm yah-koh-MEE-nee-plahts oom?"],
+  ["ausfüllen","🖊️","заполнять (анкету / бланк)","заповнювати (анкету / бланк)","to fill out (a form)",["prefix","top"],"а́усфюлен",["fülle aus","füllst aus","füllt aus","füllen aus","füllt aus","füllen aus"],"Ich fülle das Formular aus.","Я заполняю формуляр.","Я заповнюю формуляр.","I am filling out the form.","Их фю́ле дас формуля́р аус.","Іх фю́ле дас формуля́р аус.","Ikh FOO-leh dahs for-moo-LAHR ows.","Füllst du bitte diesen Zettel aus?","Заполнишь, пожалуйста, этот бланк?","Заповниш, будь ласка, цей бланк?","Will you fill out this slip?","Фюльст ду би́те ди́зен це́тель аус?","Фюльст ду бі́те ці́й бланк аус?","Foolst doo BIT-eh DEE-zen TSET-el ows?"],
+  ["unterschreiben","✒️","подписывать","підписувати","to sign",["insep","strong","top"],"унтершра́йбен",["unterschreibe","unterschreibst","unterschreibt","unterschreiben","unterschreibt","unterschreiben"],"Ich unterschreibe den Vertrag.","Я подписываю договор.","Я підписую договір.","I sign the contract.","Их унтершра́йбе ден фертра́г.","Іх унтершра́йбе ден фертра́г.","Ikh oon-ter-SHRY-beh dayn fair-TRAHG.","Unterschreiben Sie bitte hier!","Подпишите, пожалуйста, здесь!","Підпишіть, будь ласка, тут!","Please sign here!","Унтершра́йбен зи би́те хир!","Унтершра́йбен зі бі́те гір!","Oon-ter-SHRY-ben zee BIT-eh heer?"],
+  ["überweisen","🏦","переводить (деньги на счёт)","переказувати (гроші на рахунок)","to transfer (money)",["insep","strong"],"юберва́йзен",["überweise","überweist","überweist","überweisen","überweist","überweisen"],"Ich überweise die Miete heute.","Я переведу арендную плату сегодня.","Я перекажу орендну плату сьогодні.","I am transferring the rent today.","Их юберва́йзе ди ми́те хо́йте.","Іх юберва́йзе ді мі́те го́йте.","Ikh oo-ber-VY-zeh dee MEE-teh HOY-teh.","Überweist du das Geld morgen?","Ты переведёшь деньги завтра?","Ти перекажеш гроші завтра?","Will you transfer the money tomorrow?","Юберва́йст ду дас гельд мо́рген?","Юберва́йст ду дас гельд мо́рген?","Oo-ber-VYST doo dahs gelt MOR-gen?"],
+  ["danken","🙌","благодарить","дякувати","to thank",["top"],"да́нкен",["danke","dankst","dankt","danken","dankt","danken"],"Ich danke Ihnen herzlich!","Я сердечно благодарю Вас!","Я щиро дякую Вам!","I thank you sincerely!","Их да́нке и́нен хе́рцлих!","Іх да́нке і́нен ге́рцліх!","Ikh DAHNG-keh EE-nen HAIRTS-likh!","Dankst du ihm für die Hilfe?","Ты поблагодаришь его за помощь?","Ти подякуєш йому за допомогу?","Will you thank him for the help?","Данкст ду им фюр ди хи́льфе?","Данкст ду ім фюр ді гі́льфе?","Dahngkst doo eem foor dee HIL-feh?"],
+  ["gratulieren","🎂","поздравлять","вітати","to congratulate",[],"гратули́рен",["gratuliere","gratulierst","gratuliert","gratulieren","gratuliert","gratulieren"],"Ich gratuliere dir zum Geburtstag!","Я поздравляю тебя с днём рождения!","Я вітаю тебе з днем народження!","I congratulate you on your birthday!","Их гратули́ре дир цум гебу́ртстаг!","Іх гратулі́ре дір цум гебу́ртстаг!","Ikh grah-too-LEE-reh deer tsoom ge-BOORTS-tahg!","Gratulieren wir ihm zusammen?","Поздравим его вместе?","Привітаємо його разом?","Shall we congratulate him together?","Гратули́рен вир им цуза́мен?","Гратулі́рен вір ім цуза́мен?","Grah-too-LEE-ren veer eem tsoo-ZAHM-en?"],
+  ["ausgehen","🌃","выходить гулять / развлекаться","виходити гуляти / розважатися","to go out",["prefix","strong"],"а́усгеен",["gehe aus","gehst aus","geht aus","gehen aus","geht aus","gehen aus"],"Am Freitag gehen wir oft aus.","В пятницу мы часто ходим куда-нибудь.","У п'ятницю ми часто виходимо кудись.","On Friday we often go out.","Ам фра́йтаг ге́ен вир офт аус.","Ам фра́йтаг ге́ен вір офт аус.","Ahm FRY-tahg GAY-en veer oft ows.","Gehst du heute Abend aus?","Ты идёшь сегодня вечером гулять?","Ти йдеш сьогодні ввечері гуляти?","Are you going out tonight?","Гест ду хо́йте а́бенд аус?","Гест ду го́йте а́бенд аус?","Gayst doo HOY-teh AH-bent ows?"],
+  ["spazieren gehen","🌳","гулять (пешком)","гуляти (пішки)","to go for a walk",["prefix","strong"],"шпаци́рен ге́ен",["gehe spazieren","gehst spazieren","geht spazieren","gehen spazieren","geht spazieren","gehen spazieren"],"Wir gehen im Stadtpark spazieren.","Мы гуляем в городском парке.","Ми гуляємо в міському парку.","We go for a walk in the city park.","Вир ге́ен им шта́тпарк шпаци́рен.","Вір ге́ен ім шта́тпарк шпаці́рен.","Veer GAY-en im SHTAHT-park shpah-TSEE-ren.","Gehst du gern spazieren?","Ты любишь гулять пешком?","Ти любиш гуляти пішки?","Do you like going for a walk?","Гест ду герн шпаци́рен?","Гест ду герн шпаці́рен?","Gayst doo gairn shpah-TSEE-ren?"],
+  ["aufräumen","🧺","убирать / наводить порядок","прибирати / наводити лад","to tidy up",["prefix"],"а́уфроймен",["räume auf","räumst auf","räumt auf","räumen auf","räumt auf","räumen auf"],"Ich räume mein Zimmer auf.","Я убираю в своей комнате.","Я прибираю у своїй кімнаті.","I am tidying up my room.","Их ро́йме майн ци́мер ауф.","Іх ро́йме майн ці́мер ауф.","Ikh ROY-meh myn TSIM-er owf.","Räumst du bitte den Tisch auf?","Уберёшь, пожалуйста, со стола?","Прибереш, будь ласка, зі столу?","Will you tidy up the table?","Роймст ду би́те ден тиш ауф?","Роймст ду бі́те ден тіш ауф?","Roymst doo BIT-eh dayn tish owf?"],
+  ["mitnehmen","🥡","брать с собой","брати з собою","to take along",["prefix","strong"],"ми́тнемен",["nehme mit","nimmst mit","nimmt mit","nehmen mit","nehmt mit","nehmen mit"],"Ich nehme einen Regenschirm mit.","Я беру с собой зонт.","Я беру з собою парасольку.","I am taking an umbrella along.","Их не́ме а́йнен ре́генширм мит.","Іх не́ме а́йнен ре́геншірм міт.","Ikh NAY-meh AY-nen RAY-gen-sheerm mit.","Nimmst du dein Handy mit?","Ты берёшь с собой телефон?","Ти береш із собою телефон?","Are you taking your phone along?","Нимст ду дайн хе́нди мит?","Німст ду дайн ге́нді міт?","Nimst doo dyn HEN-dee mit?"],
+  ["zurückkommen","🔙","возвращаться","повертатися","to come back / return",["prefix","strong"],"цурю́ккомен",["komme zurück","kommst zurück","kommt zurück","kommen zurück","kommt zurück","kommen zurück"],"Ich komme um 18 Uhr zurück.","Я вернусь в 18:00.","Я повернуся о 18:00.","I'll come back at 6 PM.","Их ко́ме ум а́хтцен ур цурю́к.","Іх ко́ме ум а́хтцен ур цурю́к.","Ikh KOM-eh oom AHKHT-tsayn oor tsoo-ROOK.","Wann kommst du zurück?","Когда ты вернёшься?","Коли ти повернешся?","When are you coming back?","Ван комст ду цурю́к?","Ван комст ду цурю́к?","Vahn komst doo tsoo-ROOK?"],
+  ["jausnen","🥨","перекусывать / полдничать (австр.)","перекушувати / підвечіркувати (австр.)","to have a snack (Austrian)",["at"],"я́узнен",["jausne","jausnest","jausnet","jausnen","jausnet","jausnen"],"Um 16 Uhr jausnen wir gern.","В 16 часов мы любим перекусить.","О 16 годині ми любимо перекусити.","At 4 PM we like having a snack.","Ум зе́хцен ур я́узнен вир герн.","Ум зе́хцен ур я́узнен вір герн.","Oom ZEKH-tsayn oor YOWZ-nen veer gairn.","Hast du schon gejausnet?","Ты уже перекусил?","Ти вже перекусив?","Have you already had a snack?","Хаст ду шон гея́узнет?","Гаст ду шон гея́узнет?","Hahst doo shohn ge-YOWZ-net?"],
+  ["sich ausgehen","⏱️","успевать / хватать (австр.)","встигати / вистачати (австр.)","to work out / be enough (AT)",["prefix","strong","at"],"зих а́усгеен",["gehe aus","gehst aus","geht sich aus","gehen aus","geht aus","gehen sich aus"],"Das geht sich zeitlich gut aus.","По времени это как раз успевается.","За часом це якраз встигається.","That works out well time-wise.","Дас гет зих ца́йтлих гут аус.","Дас гет зіх ца́йтліх гут аус.","Dahs gayt zikh TSYT-likh goot ows.","Geht sich der Zug noch aus?","Мы ещё успеваем на этот поезд?","Ми ще встигаємо на цей поїзд?","Can we still make that train?","Гет зих дер цуг нох аус?","Гет зіх дер цуг нох аус?","Gayt zikh dair tsoog nokh ows?"],
+  ["verkühlen (sich)","🤧","простудиться (австр.)","застудитися (австр.)","to catch a cold (Austrian)",["insep","at"],"феркю́лен",["verkühle mich","verkühlst dich","verkühlt sich","verkühlen uns","verkühlt euch","verkühlen sich"],"Zieh dich warm an, sonst verkühlst du dich!","Оденься тепло, иначе простудишься!","Одягнися тепло, інакше застудишся!","Dress warmly, otherwise you'll catch a cold!","Ци дих варм ан, зонст феркю́льст ду дих!","Ци діх варм ан, зонст феркю́льст ду діх!","Tsee dikh varm ahn, zonst fair-KOOLST doo dikh!","Hast du dich verkühlt?","Ты простудился?","Ти застудився?","Did you catch a cold?","Хаст ду дих феркю́льт?","Гаст ду діх феркю́льт?","Hahst doo dikh fair-KOOLT?"],
+  ["sperren / zusperren","🔐","запирать на ключ (австр.)","замикати на ключ (австр.)","to lock (Austrian)",["prefix","at"],"цу́шперен",["sperre zu","sperrst zu","sperrt zu","sperren zu","sperrt zu","sperren zu"],"Ich sperre die Wohnungstür zu.","Я запираю входную дверь на ключ.","Я замикаю вхідні двері на ключ.","I lock the apartment door.","Их шпе́ре ди во́нунгстюр цу.","Іх шпе́ре ді во́нунгстюр цу.","Ikh SHPAIR-eh dee VOH-noongs-toor tsoo.","Hast du zugesperrt?","Ты запер дверь?","Ти замкнув двері?","Did you lock up?","Хаст ду цу́гешперт?","Гаст ду цу́гешперт?","Hahst doo TSOO-ge-shpairt?"]
 ];
 
-// ===================== STATE =====================
-let lang = localStorage.getItem("v2lang") || "ru";
-let filter = localStorage.getItem("v2filter") || "all";
-let favorites = JSON.parse(localStorage.getItem("v2fav") || "[]");
-let mistakes = JSON.parse(localStorage.getItem("v2mist") || "{}");
-let currentMode = null, queue = [], currentItem = null;
-let score = 0, streak = 0, totalInSession = 0, flashIndex = 0;
-let autoSpeak = true, strictMode = false;
+const VERBS = RAW_VERBS
+  .filter(r => !r[0].startsWith("__sig_") && r[2] && r[2] !== "—" && r[7] && r[7].length === 6)
+  .map(r => ({
+    de: r[0], emoji: r[1], ru: r[2], uk: r[3], en: r[4], tags: r[5],
+    pronInf: r[6], conj: r[7],
+    ex1: { de: r[8], ru: r[9], uk: r[10], en: r[11], pron: { ru: r[12], uk: r[13], en: r[14] } },
+    ex2: { de: r[15], ru: r[16], uk: r[17], en: r[18], pron: { ru: r[19], uk: r[20], en: r[21] } }
+  }));
 
-function t(key) {
-  const map = {
-    remaining: lang==="uk"?"залишилось":"осталось",
-    correct: "✓ Правильно!",
-    done: lang==="uk"?"Готово!":"Готово!",
-    sessionEnd: lang==="uk"?"Сесію завершено":"Сессия окончена"
-  };
-  return map[key] || key;
+// ===================== PAIRED VERBS (ANTONYMS & CONFUSABLES) =====================
+const VERB_PAIRS = [
+  { type: "ant", a: "öffnen", b: "schließen" },
+  { type: "ant", a: "aufmachen", b: "zumachen" },
+  { type: "ant", a: "kommen", b: "gehen" },
+  { type: "conf", a: "kommen", b: "bekommen" },
+  { type: "ant", a: "anfangen", b: "aufhören" },
+  { type: "ant", a: "kaufen", b: "verkaufen" },
+  { type: "ant", a: "geben", b: "nehmen" },
+  { type: "ant", a: "fragen", b: "antworten" },
+  { type: "ant", a: "anziehen", b: "ausziehen" },
+  { type: "ant", a: "einsteigen", b: "aussteigen" },
+  { type: "ant", a: "aufwachen", b: "einschlafen" },
+  { type: "ant", a: "ankommen", b: "abfahren" },
+  { type: "ant", a: "gewinnen", b: "verlieren" },
+  { type: "ant", a: "vergessen", b: "erinnern" },
+  { type: "ant", a: "lachen", b: "weinen" },
+  { type: "ant", a: "sparen", b: "ausgeben" },
+  { type: "conf", a: "wissen", b: "kennen" },
+  { type: "conf", a: "bringen", b: "holen" },
+  { type: "conf", a: "wohnen", b: "leben" },
+  { type: "conf", a: "lernen", b: "studieren" },
+  { type: "conf", a: "suchen", b: "finden" },
+  { type: "conf", a: "putzen", b: "aufräumen" }
+];
+
+const UI = {
+  ru: {
+    htmlLang: "ru",
+    title: "🇦🇹 Verben A1–A2 · Österreich",
+    subtitle: `${VERBS.length} глаголов · Спряжение · Примеры`,
+    m_de2ru: "🇩🇪 → 🇷🇺 Глагол → перевод",
+    m_de2ru_s: "Пишешь перевод",
+    m_ru2de: "🇷🇺 → 🇩🇪 Перевод → глагол",
+    m_ru2de_s: "Пишешь немецкий глагол",
+    m_flash: "🃏 Карточки (Примеры + Спряжение)",
+    m_flash_s: "Переворот + озвучка + формы",
+    m_listen: "🔊 Слушаю → перевод",
+    m_listen_s: "Озвучка → пишешь перевод",
+    m_testDe: "📝 Тест: глагол → 4 перевода",
+    m_testDe_s: "Выбери правильный перевод",
+    m_testRu: "📝 Тест: перевод → 4 глагола",
+    m_testRu_s: "Выбери правильный глагол",
+    m_conjTest: "🔄 Тест — спряжение (6 вариантов)",
+    m_conjTest_s: "Местоимение → выбери правильную форму",
+    m_pairs: "🔗 Попарные глаголы (Антонимы и пары)",
+    m_pairs_s: "öffnen ↔ schließen · kommen ↔ bekommen",
+    m_list: "📋 Список выбранных глаголов",
+    m_list_s: "Поиск + ⭐ + примеры + спряжение",
+    m_set: "⚙️ Категории и настройки",
+    m_help: "❓ Помощь",
+    s_title: "Категории и настройки",
+    s_lang: "Язык перевода и интерфейса:",
+    s_cat: "Какие глаголы учить и показывать в списке:",
+    s_emoji: "Смайлики-ассоциации у глаголов",
+    s_auto: "Озвучка автоматически",
+    s_strict: "Строгая проверка ввода",
+    s_back: "← Назад",
+    s_reset: "Сбросить статистику ошибок",
+    h_title: "Как учить глаголы эффективно",
+    h_body: `<p><b>1. Учи глагол в действии:</b> у каждого глагола есть кнопка <b>💬 Пример</b> — там простое утверждение и вопрос с транскрипцией и озвучкой.</p>
+      <p style="margin-top:7px"><b>2. Спряжение в настоящем времени (Präsens):</b> кнопка <b>🔄 Спряжение</b> показывает начальную форму и формы по лицам. Красным выделены окончания и изменения основы (умлауты <i>ä/ö</i>, чередование <i>e → i/ie</i>, <i>st</i>, <i>t</i>).</p>
+      <p style="margin-top:7px"><b>3. Тест — спряжение:</b> даётся глагол и местоимение (например, <i>Du</i>) и 6 вариантов формы. Отличный способ довести окончания до автоматизма.</p>
+      <p style="margin-top:7px"><b>4. Попарное запоминание:</b> в разделе <b>🔗 Попарные глаголы</b> собраны антонимы (<i>öffnen ↔ schließen</i>) и похожие пары (<i>kommen ↔ bekommen</i>, <i>wissen ↔ kennen</i>) — мозг запоминает контрасты в 2 раза быстрее.</p>`,
+    listModeFilter: "По настройкам",
+    listModeAll: "Все глаголы",
+    listSearchPh: "Поиск по глаголу или переводу...",
+    menuBtn: "← В меню",
+    finishBtn: "📊 Завершить",
+    btnCheck: "Проверить",
+    btnSkip: "Пропустить",
+    flashFlipHint: "Нажми, чтобы перевернуть",
+    btnDontKnow: "😕 Не знал",
+    btnKnew: "✓ Знал",
+    catLabelPrefix: "Выбрано: ",
+    remWord: "осталось ",
+    cardWord: "Карточка ",
+    done: "Готово!",
+    sessionEnd: "Сессия окончена",
+    listenPrompt: "Слушай и напиши перевод",
+    writeTrPrompt: "Напиши перевод",
+    trPlaceholder: "например: делать",
+    writeDePrompt: "Напиши немецкий глагол",
+    dePlaceholder: "например: machen",
+    correctMsg: "Правильно!",
+    chooseTr: "Выбери перевод",
+    chooseDe: "Выбери немецкий глагол",
+    chooseConj: "Выбери правильную форму глагола",
+    tableBtn: "🔄 Таблица",
+    resTitle: "Статистика тренировки",
+    resTitleGreat: "Отличный результат!",
+    resTitleGood: "Хорошая работа!",
+    resTitleKeep: "Стоит ещё потренироваться",
+    resLblCorrect: "Верно",
+    resLblWrong: "Ошибок",
+    resLblStreak: "Макс. серия",
+    resNoMistakes: "🎉 Ни одной ошибки! Все ответы верные.",
+    resMistakesTitle: "Разбор ошибок:",
+    resYourAns: "Ваш ответ:",
+    resSkipped: "пропущено",
+    resRetryMistakes: "🔁 Повторить ошибки",
+    resRestart: "🔄 Пройти ещё раз",
+    pronouns: [
+      { de: "Ich", hint: "я" },
+      { de: "Du", hint: "ты" },
+      { de: "Er / Sie / Es", hint: "он / она / оно" },
+      { de: "Wir", hint: "мы" },
+      { de: "Ihr", hint: "вы (друзья)" },
+      { de: "Sie / sie", hint: "Вы (вежл.) / они" }
+    ],
+    verbsCountSuffix: " гл.",
+    pairsCountText: "Попарные глаголы: антонимы и похожие пары",
+    pairAnt: "↔ Антонимы (противоположности)",
+    pairConf: "⚡ Часто путают (сравни разницу)",
+    resetConfirm: "Сбросить статистику ошибок?",
+    resetOk: "Готово",
+    noFavAlert: "Нет избранных глаголов. Отметь ⭐ в списке.",
+    emptyCatAlert: "В этой категории пока пусто",
+    downloadBtn: "⬇ Скачать для работы без интернета",
+    exBtn: "💬 Пример",
+    conjBtn: "🔄 Спряжение",
+    exLabStmt: "Утвердительное предложение",
+    exLabQuest: "Вопросительное предложение",
+    exClose: "Закрыть",
+    conjTitlePrefix: "🔄 Спряжение: ",
+    conjRows: [
+      { main: "я (ich)", sub: "ich" },
+      { main: "ты (du)", sub: "du" },
+      { main: "он/она/оно", sub: "er / sie / es / man" },
+      { main: "вы (мн.ч. друзья)", sub: "ihr" },
+      { main: "мы / они / Вы вежл.", sub: "wir / sie / Sie" }
+    ],
+    filters: {
+      all: "Все глаголы",
+      top: "⭐ Топ / важные",
+      modal: "🔑 Модальные",
+      prefix: "✂️ Отделяемые приставки",
+      insep: "🔒 Неотделяемые приставки",
+      strong: "💪 Сильные глаголы",
+      at: "🇦🇹 Австрия (AT)",
+      fav: "❤️ Избранные"
+    }
+  },
+  uk: {
+    htmlLang: "uk",
+    title: "🇦🇹 Verben A1–A2 · Österreich",
+    subtitle: `${VERBS.length} дієслів · Відмінювання · Приклади`,
+    m_de2ru: "🇩🇪 → 🇺🇦 Дієслово → переклад",
+    m_de2ru_s: "Пишеш переклад",
+    m_ru2de: "🇺🇦 → 🇩🇪 Переклад → дієслово",
+    m_ru2de_s: "Пишеш німецьке дієслово",
+    m_flash: "🃏 Картки (Приклади + Відмінювання)",
+    m_flash_s: "Переворот + озвучка + форми",
+    m_listen: "🔊 Слухаю → переклад",
+    m_listen_s: "Озвучка → пишеш переклад",
+    m_testDe: "📝 Тест: дієслово → 4 переклади",
+    m_testDe_s: "Обери правильний переклад",
+    m_testRu: "📝 Тест: переклад → 4 дієслова",
+    m_testRu_s: "Обери правильне дієслово",
+    m_conjTest: "🔄 Тест — відмінювання (6 варіантів)",
+    m_conjTest_s: "Займенник → обери правильну форму",
+    m_pairs: "🔗 Попарні дієслова (Антоніми та пари)",
+    m_pairs_s: "öffnen ↔ schließen · kommen ↔ bekommen",
+    m_list: "📋 Список обраних дієслів",
+    m_list_s: "Пошук + ⭐ + приклади + відмінювання",
+    m_set: "⚙️ Категорії та налаштування",
+    m_help: "❓ Допомога",
+    s_title: "Категорії та налаштування",
+    s_lang: "Мова перекладу та інтерфейсу:",
+    s_cat: "Які дієслова вчити та показувати у списку:",
+    s_emoji: "Смайлики-асоціації біля дієслів",
+    s_auto: "Озвучка автоматично",
+    s_strict: "Сувора перевірка введення",
+    s_back: "← Назад",
+    s_reset: "Скинути статистику помилок",
+    h_title: "Як вчити дієслова ефективно",
+    h_body: `<p><b>1. Вчи дієслово в дії:</b> у кожного дієслова є кнопка <b>💬 Приклад</b> — там просте розповідне речення та запитання з транскрипцією й озвучкою.</p>
+      <p style="margin-top:7px"><b>2. Відмінювання у теперішньому часі (Präsens):</b> кнопка <b>🔄 Відмінювання</b> показує початкову форму та форми за особами. Червоним виділено закінчення та зміни основи (умлаути <i>ä/ö</i>, чергування <i>e → i/ie</i>, <i>st</i>, <i>t</i>).</p>
+      <p style="margin-top:7px"><b>3. Тест — відмінювання:</b> дається дієслово та займенник (наприклад, <i>Du</i>) і 6 варіантів форми. Чудовий спосіб довести закінчення до автоматизму.</p>
+      <p style="margin-top:7px"><b>4. Попарне запам'ятовування:</b> у розділі <b>🔗 Попарні дієслова</b> зібрані антоніми (<i>öffnen ↔ schließen</i>) та схожі пари (<i>kommen ↔ bekommen</i>, <i>wissen ↔ kennen</i>) — мозок запам'ятовує контрасти вдвічі швидше.</p>`,
+    listModeFilter: "За налаштуваннями",
+    listModeAll: "Усі дієслова",
+    listSearchPh: "Пошук за дієсловом або перекладом...",
+    menuBtn: "← В меню",
+    finishBtn: "📊 Завершити",
+    btnCheck: "Перевірити",
+    btnSkip: "Пропустити",
+    flashFlipHint: "Натисни, щоб перевернути",
+    btnDontKnow: "😕 Не знав",
+    btnKnew: "✓ Знав",
+    catLabelPrefix: "Обрано: ",
+    remWord: "залишилось ",
+    cardWord: "Картка ",
+    done: "Готово!",
+    sessionEnd: "Сесію завершено",
+    listenPrompt: "Слухай і напиши переклад",
+    writeTrPrompt: "Напиши переклад",
+    trPlaceholder: "наприклад: робити",
+    writeDePrompt: "Напиши німецьке дієслово",
+    dePlaceholder: "наприклад: machen",
+    correctMsg: "Правильно!",
+    chooseTr: "Обери переклад",
+    chooseDe: "Обери німецьке дієслово",
+    chooseConj: "Обери правильну форму дієслова",
+    tableBtn: "🔄 Таблиця",
+    resTitle: "Статистика тренування",
+    resTitleGreat: "Чудовий результат!",
+    resTitleGood: "Гарна робота!",
+    resTitleKeep: "Варто ще потренуватися",
+    resLblCorrect: "Вірно",
+    resLblWrong: "Помилок",
+    resLblStreak: "Макс. серія",
+    resNoMistakes: "🎉 Жодної помилки! Усі відповіді вірні.",
+    resMistakesTitle: "Розбір помилок:",
+    resYourAns: "Ваша відповідь:",
+    resSkipped: "пропущено",
+    resRetryMistakes: "🔁 Повторити помилки",
+    resRestart: "🔄 Пройти ще раз",
+    pronouns: [
+      { de: "Ich", hint: "я" },
+      { de: "Du", hint: "ти" },
+      { de: "Er / Sie / Es", hint: "він / вона / воно" },
+      { de: "Wir", hint: "ми" },
+      { de: "Ihr", hint: "ви (друзі)" },
+      { de: "Sie / sie", hint: "Ви (ввічл.) / вони" }
+    ],
+    verbsCountSuffix: " дієсл.",
+    pairsCountText: "Попарні дієслова: антоніми та схожі пари",
+    pairAnt: "↔ Антоніми (протилежності)",
+    pairConf: "⚡ Часто плутають (порівняй різницю)",
+    resetConfirm: "Скинути статистику помилок?",
+    resetOk: "Готово",
+    noFavAlert: "Немає обраних дієслів. Познач ⭐ у списку.",
+    emptyCatAlert: "У цій категорії поки порожньо",
+    downloadBtn: "⬇ Завантажити для роботи без інтернету",
+    exBtn: "💬 Приклад",
+    conjBtn: "🔄 Відмінювання",
+    exLabStmt: "Розповідне речення",
+    exLabQuest: "Питальне речення",
+    exClose: "Закрити",
+    conjTitlePrefix: "🔄 Відмінювання: ",
+    conjRows: [
+      { main: "я (ich)", sub: "ich" },
+      { main: "ти (du)", sub: "du" },
+      { main: "він/вона/воно", sub: "er / sie / es / man" },
+      { main: "ви (мн. друзі)", sub: "ihr" },
+      { main: "ми / вони / Ви ввічл.", sub: "wir / sie / Sie" }
+    ],
+    filters: {
+      all: "Усі дієслова",
+      top: "⭐ Топ / важливі",
+      modal: "🔑 Модальні",
+      prefix: "✂️ Відокремлювані префікси",
+      insep: "🔒 Невідокремлювані префікси",
+      strong: "💪 Сильні дієслова",
+      at: "🇦🇹 Австрія (AT)",
+      fav: "❤️ Обрані"
+    }
+  },
+  en: {
+    htmlLang: "en",
+    title: "🇦🇹 Verben A1–A2 · Österreich",
+    subtitle: `${VERBS.length} verbs · Conjugation · Examples`,
+    m_de2ru: "🇩🇪 → 🇬🇧 Verb → translation",
+    m_de2ru_s: "Type the meaning",
+    m_ru2de: "🇬🇧 → 🇩🇪 Translation → verb",
+    m_ru2de_s: "Type the German verb",
+    m_flash: "🃏 Flashcards (Examples + Conjugation)",
+    m_flash_s: "Flip + audio + forms",
+    m_listen: "🔊 Listen → translation",
+    m_listen_s: "Audio → type the meaning",
+    m_testDe: "📝 Quiz: verb → 4 meanings",
+    m_testDe_s: "Pick the right translation",
+    m_testRu: "📝 Quiz: meaning → 4 verbs",
+    m_testRu_s: "Pick the right German verb",
+    m_conjTest: "🔄 Quiz — Conjugation (6 options)",
+    m_conjTest_s: "Pronoun → pick the right verb form",
+    m_pairs: "🔗 Paired Verbs (Antonyms & Pairs)",
+    m_pairs_s: "öffnen ↔ schließen · kommen ↔ bekommen",
+    m_list: "📋 Selected Verbs List",
+    m_list_s: "Search + ⭐ + examples + conjugation",
+    m_set: "⚙️ Categories & Settings",
+    m_help: "❓ Help",
+    s_title: "Categories & Settings",
+    s_lang: "Translation & UI language:",
+    s_cat: "Which verbs to study and show in the list:",
+    s_emoji: "Memory emojis next to verbs",
+    s_auto: "Auto-play pronunciation",
+    s_strict: "Strict input check",
+    s_back: "← Back",
+    s_reset: "Reset mistake stats",
+    h_title: "How to Learn Verbs Effectively",
+    h_body: `<p><b>1. Learn in context:</b> every verb has a <b>💬 Example</b> button with a simple statement and question, complete with pronunciation guide and audio.</p>
+      <p style="margin-top:7px"><b>2. Present-tense conjugation (Präsens):</b> the <b>🔄 Conjugation</b> button shows the base form and person forms. Changed endings and stem shifts (umlauts <i>ä/ö</i>, vowel shifts <i>e → i/ie</i>, <i>st</i>, <i>t</i>) are highlighted in red.</p>
+      <p style="margin-top:7px"><b>3. Conjugation Quiz:</b> gives you a verb and a pronoun (e.g., <i>Du</i>) with 6 form options to build instant recall.</p>
+      <p style="margin-top:7px"><b>4. Paired memory links:</b> <b>🔗 Paired Verbs</b> groups opposites (<i>öffnen ↔ schließen</i>) and look-alikes (<i>kommen ↔ bekommen</i>, <i>wissen ↔ kennen</i>) so your brain retains contrasts twice as fast.</p>`,
+    listModeFilter: "By settings",
+    listModeAll: "All verbs",
+    listSearchPh: "Search by verb or translation...",
+    menuBtn: "← Menu",
+    finishBtn: "📊 Finish",
+    btnCheck: "Check",
+    btnSkip: "Skip",
+    flashFlipHint: "Tap to flip card",
+    btnDontKnow: "😕 Didn't know",
+    btnKnew: "✓ Knew it",
+    catLabelPrefix: "Selected: ",
+    remWord: "left ",
+    cardWord: "Card ",
+    done: "Done!",
+    sessionEnd: "Session complete",
+    listenPrompt: "Listen and type meaning",
+    writeTrPrompt: "Type meaning",
+    trPlaceholder: "e.g. to do",
+    writeDePrompt: "Type German verb",
+    dePlaceholder: "e.g. machen",
+    correctMsg: "Correct!",
+    chooseTr: "Choose the meaning",
+    chooseDe: "Choose the German verb",
+    chooseConj: "Choose the correct verb form",
+    tableBtn: "🔄 Table",
+    resTitle: "Session Statistics",
+    resTitleGreat: "Excellent result!",
+    resTitleGood: "Good job!",
+    resTitleKeep: "Keep practicing!",
+    resLblCorrect: "Correct",
+    resLblWrong: "Mistakes",
+    resLblStreak: "Best streak",
+    resNoMistakes: "🎉 Zero mistakes! Every answer was correct.",
+    resMistakesTitle: "Review your mistakes:",
+    resYourAns: "Your answer:",
+    resSkipped: "skipped",
+    resRetryMistakes: "🔁 Practice mistakes",
+    resRestart: "🔄 Try again",
+    pronouns: [
+      { de: "Ich", hint: "I" },
+      { de: "Du", hint: "you (singular)" },
+      { de: "Er / Sie / Es", hint: "he / she / it" },
+      { de: "Wir", hint: "we" },
+      { de: "Ihr", hint: "you (plural)" },
+      { de: "Sie / sie", hint: "You (formal) / they" }
+    ],
+    verbsCountSuffix: " verbs",
+    pairsCountText: "Paired verbs: antonyms & commonly confused pairs",
+    pairAnt: "↔ Antonyms (opposites)",
+    pairConf: "⚡ Commonly confused (compare)",
+    resetConfirm: "Reset mistake statistics?",
+    resetOk: "Done",
+    noFavAlert: "No favorite verbs yet. Tap ⭐ in the list.",
+    emptyCatAlert: "This category is currently empty",
+    downloadBtn: "⬇ Download for offline use",
+    exBtn: "💬 Example",
+    conjBtn: "🔄 Conjugation",
+    exLabStmt: "Statement sentence",
+    exLabQuest: "Question sentence",
+    exClose: "Close",
+    conjTitlePrefix: "🔄 Conjugation: ",
+    conjRows: [
+      { main: "I", sub: "ich" },
+      { main: "you (sg.)", sub: "du" },
+      { main: "he / she / it", sub: "er / sie / es / man" },
+      { main: "you (pl.)", sub: "ihr" },
+      { main: "we / they / You (formal)", sub: "wir / sie / Sie" }
+    ],
+    filters: {
+      all: "All verbs",
+      top: "⭐ Top / core",
+      modal: "🔑 Modal verbs",
+      prefix: "✂️ Separable prefix",
+      insep: "🔒 Inseparable prefix",
+      strong: "💪 Strong verbs",
+      at: "🇦🇹 Austrian (AT)",
+      fav: "❤️ Favorites"
+    }
+  }
+};
+
+// ===================== STATE =====================
+let lang = localStorage.getItem("v3lang") || "ru";
+if (!UI[lang]) lang = "ru";
+let filter = localStorage.getItem("v3filter") || "all";
+let favorites = JSON.parse(localStorage.getItem("v3fav") || "[]");
+let mistakes = JSON.parse(localStorage.getItem("v3mist") || "{}");
+let currentMode = null, queue = [], currentItem = null;
+let score = 0, streak = 0, maxStreak = 0, answeredCount = 0, totalInSession = 0, flashIndex = 0;
+let sessionMistakes = [];
+let cardLocked = false;
+let currentPronounIdx = 0;
+let autoSpeak = true, strictMode = false, showEmojis = true;
+
+function ui() { return UI[lang] || UI.ru; }
+function tr(item) { return item[lang] || item.ru || item.en; }
+function remWord() { return ui().remWord; }
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 }
 
-function tr(item) { return lang === "uk" ? item.uk : item.ru; }
+function emojiHtml(v) {
+  if (!v.emoji || !showEmojis) return "";
+  return `<span class="emoji-ico">${v.emoji}</span>`;
+}
+
+function badgesHtml(v) {
+  let b = "";
+  if (v.tags.includes("at")) b += `<span class="tag-badge tag-at">AT</span>`;
+  if (v.tags.includes("prefix")) b += `<span class="tag-badge tag-sep">trennbar</span>`;
+  return b;
+}
+
+function formatVerbTitle(v, withEmoji = true) {
+  return `${withEmoji ? emojiHtml(v) : ""}${escapeHtml(v.de)}${badgesHtml(v)}`;
+}
+
+function getModeTitle(mode) {
+  const d = ui();
+  const map = {
+    de2ru: d.m_de2ru,
+    ru2de: d.m_ru2de,
+    flash: d.m_flash,
+    listen: d.m_listen,
+    testDe: d.m_testDe,
+    testRu: d.m_testRu,
+    conjTest: d.m_conjTest
+  };
+  return map[mode] || "";
+}
+
+function applyLanguage() {
+  const d = ui();
+  document.documentElement.lang = d.htmlLang;
+  document.getElementById("appTitle").innerHTML = `${d.title}<small id="appSubtitle">${d.subtitle}</small>`;
+
+  const textMap = {
+    m_de2ru: d.m_de2ru, m_de2ru_s: d.m_de2ru_s,
+    m_ru2de: d.m_ru2de, m_ru2de_s: d.m_ru2de_s,
+    m_flash: d.m_flash, m_flash_s: d.m_flash_s,
+    m_listen: d.m_listen, m_listen_s: d.m_listen_s,
+    m_testDe: d.m_testDe, m_testDe_s: d.m_testDe_s,
+    m_testRu: d.m_testRu, m_testRu_s: d.m_testRu_s,
+    m_conjTest: d.m_conjTest, m_conjTest_s: d.m_conjTest_s,
+    m_pairs: d.m_pairs, m_pairs_s: d.m_pairs_s,
+    m_list: d.m_list, m_list_s: d.m_list_s,
+    m_set: d.m_set, m_help: d.m_help,
+    s_title: d.s_title, s_lang: d.s_lang, s_cat: d.s_cat,
+    s_emoji: d.s_emoji, s_auto: d.s_auto, s_strict: d.s_strict,
+    s_back: d.s_back, s_reset: d.s_reset,
+    h_title: d.h_title, h_back: d.s_back,
+    l_menu: d.menuBtn, p_menu: d.menuBtn, tr_menu: d.menuBtn, te_menu: d.menuBtn, fl_menu: d.menuBtn, ct_menu: d.menuBtn,
+    tr_finish: d.finishBtn, te_finish: d.finishBtn, fl_finish: d.finishBtn, ct_finish: d.finishBtn,
+    btnCheck: d.btnCheck, btnSkip: d.btnSkip,
+    flashFlipHint: d.flashFlipHint,
+    btnDontKnow: d.btnDontKnow, btnKnew: d.btnKnew,
+    ctLabel: d.chooseConj,
+    conjBtnCt: d.tableBtn,
+    resLblCorrect: d.resLblCorrect,
+    resLblWrong: d.resLblWrong,
+    resLblStreak: d.resLblStreak,
+    resRetryMistakesBtn: d.resRetryMistakes,
+    resRestartBtn: d.resRestart,
+    resMenuBtn: d.menuBtn,
+    "download-page-btn": d.downloadBtn
+  };
+  Object.keys(textMap).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = textMap[id];
+  });
+
+  document.getElementById("h_body").innerHTML = d.h_body;
+  const btnFilter = document.getElementById("listModeFilter");
+  const btnAll = document.getElementById("listModeAll");
+  if (btnFilter) btnFilter.textContent = d.listModeFilter;
+  if (btnAll) btnAll.textContent = d.listModeAll;
+  document.getElementById("listSearch").placeholder = d.listSearchPh;
+
+  Object.keys(d.filters).forEach(k => {
+    const btn = document.getElementById("f_" + k);
+    if (btn) btn.textContent = d.filters[k];
+  });
+
+  ["exBtnTrain","exBtnTest","exBtnFlash","exBtnCt"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = d.exBtn;
+  });
+  ["conjBtnTrain","conjBtnTest","conjBtnFlash"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = d.conjBtn;
+  });
+
+  updateFilterHint();
+  if (document.getElementById("list").classList.contains("active")) renderList();
+  if (document.getElementById("pairs").classList.contains("active")) renderPairs();
+}
 
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -426,50 +1269,56 @@ function showScreen(id) {
   const title = document.getElementById("appTitle");
   if (title) title.style.display = (id==="menu"||id==="settings"||id==="help") ? "block" : "none";
   if (window.speechSynthesis) speechSynthesis.cancel();
+  updateFilterHint();
 }
 
-// filter + lang buttons
+function updateFilterHint() {
+  const el = document.getElementById("currentFilterHint");
+  const fname = (ui().filters && ui().filters[filter]) || filter;
+  const count = getFiltered().length;
+  if (el) el.textContent = `${ui().catLabelPrefix}${fname} (${count})`;
+}
+
 document.getElementById("filterButtons").addEventListener("click", e => {
-  if (!e.target.dataset.filter) return;
-  filter = e.target.dataset.filter;
-  localStorage.setItem("v2filter", filter);
+  const btn = e.target.closest(".btn");
+  if (!btn || !btn.dataset.filter) return;
+  filter = btn.dataset.filter;
+  localStorage.setItem("v3filter", filter);
   document.querySelectorAll("#filterButtons .btn").forEach(b => b.classList.toggle("active", b.dataset.filter===filter));
+  updateFilterHint();
 });
+
 document.getElementById("langButtons").addEventListener("click", e => {
-  if (!e.target.dataset.lang) return;
-  lang = e.target.dataset.lang;
-  localStorage.setItem("v2lang", lang);
+  const btn = e.target.closest(".btn");
+  if (!btn || !btn.dataset.lang) return;
+  lang = btn.dataset.lang;
+  localStorage.setItem("v3lang", lang);
   document.querySelectorAll("#langButtons .btn").forEach(b => b.classList.toggle("active", b.dataset.lang===lang));
+  applyLanguage();
 });
 
 function resetStats() {
-  if (confirm("Сбросить ошибки?")) { mistakes = {}; localStorage.removeItem("v2mist"); alert("OK"); }
+  if (confirm(ui().resetConfirm)) { mistakes = {}; localStorage.removeItem("v3mist"); alert(ui().resetOk); }
 }
 
 function getFiltered() {
   let list = VERBS.slice();
-  if (filter === "top") list = list.filter(v => v.tags.includes("top"));
-  else if (filter === "modal") list = list.filter(v => v.tags.includes("modal"));
-  else if (filter === "prefix") list = list.filter(v => v.tags.includes("prefix"));
-  else if (filter === "strong") list = list.filter(v => v.tags.includes("strong"));
-  else if (filter === "fav") list = list.filter(v => favorites.includes(v.de));
+  if (filter === "fav") list = list.filter(v => favorites.includes(v.de));
+  else if (filter !== "all") list = list.filter(v => v.tags.includes(filter));
   return list;
 }
 
 function buildQueue() {
   let list = getFiltered();
   if (list.length === 0) {
-    alert(filter==="fav" ? "Нет избранных. Отметь ⭐ в списке." : "Пустой фильтр");
+    alert(filter==="fav" ? ui().noFavAlert : ui().emptyCatAlert);
     return [];
-  }
-  for (let i = list.length-1; i>0; i--) {
-    const j = Math.floor(Math.random()*(i+1));
-    [list[i], list[j]] = [list[j], list[i]];
   }
   const weighted = [];
   list.forEach(v => {
     weighted.push(v);
-    if (mistakes[v.de] > 0) for (let k=0;k<Math.min(mistakes[v.de],2);k++) weighted.push(v);
+    const m = mistakes[v.de] || 0;
+    if (m > 0) for (let k=0; k<Math.min(m, 2); k++) weighted.push(v);
   });
   for (let i = weighted.length-1; i>0; i--) {
     const j = Math.floor(Math.random()*(i+1));
@@ -478,71 +1327,342 @@ function buildQueue() {
   return weighted.slice(0, Math.min(weighted.length, 40));
 }
 
-function startMode(mode) {
+function startMode(mode, customQueue = null) {
+  clearScheduledAdvance();
   autoSpeak = document.getElementById("autoSpeak").classList.contains("on");
   strictMode = document.getElementById("strictMode").classList.contains("on");
+  showEmojis = document.getElementById("showEmojis").classList.contains("on");
   currentMode = mode;
-  queue = buildQueue();
+  queue = customQueue ? customQueue.slice() : buildQueue();
   if (!queue.length) return;
-  score=0; streak=0; totalInSession=queue.length; flashIndex=0;
+  score = 0;
+  streak = 0;
+  maxStreak = 0;
+  answeredCount = 0;
+  totalInSession = queue.length;
+  flashIndex = 0;
+  sessionMistakes = [];
+  cardLocked = false;
 
   if (mode === "flash") { showScreen("flash"); nextFlash(); }
   else if (mode === "testDe" || mode === "testRu") { showScreen("test"); nextTest(); }
+  else if (mode === "conjTest") { showScreen("conjTest"); nextConjTest(); }
   else { showScreen("train"); document.getElementById("userInput").value=""; updateStats(); nextCard(); }
+}
+
+function restartCurrentMode() {
+  if (currentMode) startMode(currentMode);
+  else showScreen("menu");
+}
+
+function retrySessionMistakes() {
+  if (!currentMode || !sessionMistakes.length) return;
+  const seen = new Set();
+  const retryVerbs = [];
+  sessionMistakes.forEach(m => {
+    if (m.verb && !seen.has(m.verb.de)) {
+      seen.add(m.verb.de);
+      retryVerbs.push(m.verb);
+    }
+  });
+  if (retryVerbs.length) startMode(currentMode, retryVerbs);
+}
+
+function finishEarly() {
+  clearScheduledAdvance();
+  showSessionSummary();
+}
+
+function showSessionSummary() {
+  const d = ui();
+  const total = answeredCount > 0 ? answeredCount : totalInSession;
+  const pct = total > 0 ? Math.round((score / total) * 100) : 0;
+  const wrongCount = Math.max(0, total - score);
+
+  let emoji = "🏆";
+  let titleText = d.resTitleGreat;
+  let accClass = "result-acc";
+  if (pct < 50) {
+    emoji = "💪";
+    titleText = d.resTitleKeep;
+    accClass = "result-acc low";
+  } else if (pct < 85) {
+    emoji = "👍";
+    titleText = d.resTitleGood;
+    accClass = "result-acc mid";
+  }
+
+  document.getElementById("resEmoji").textContent = emoji;
+  document.getElementById("resTitle").textContent = titleText;
+  document.getElementById("resModeName").textContent = getModeTitle(currentMode);
+  const accEl = document.getElementById("resAccuracy");
+  accEl.textContent = pct + "%";
+  accEl.className = accClass;
+
+  document.getElementById("resCorrect").textContent = `${score} / ${total}`;
+  document.getElementById("resWrong").textContent = String(wrongCount);
+  document.getElementById("resMaxStreak").textContent = "🔥 " + maxStreak;
+
+  const listEl = document.getElementById("resMistakesList");
+  const hdrEl = document.getElementById("resMistakesHeader");
+  const retryBtn = document.getElementById("resRetryMistakesBtn");
+  listEl.innerHTML = "";
+
+  if (sessionMistakes.length === 0) {
+    hdrEl.textContent = d.resNoMistakes;
+    retryBtn.style.display = "none";
+  } else {
+    hdrEl.textContent = `${d.resMistakesTitle} (${sessionMistakes.length})`;
+    retryBtn.style.display = "block";
+    sessionMistakes.forEach(m => {
+      const row = document.createElement("div");
+      row.className = "res-mistake-item";
+      const wrongLine = m.chosen
+        ? `<div class="res-wrong-ans">${escapeHtml(d.resYourAns)} ${escapeHtml(m.chosen)}</div>`
+        : "";
+      row.innerHTML = `
+        <div class="res-mistake-left">
+          <div><b>${escapeHtml(m.prompt)}</b></div>
+          ${wrongLine}
+          <div class="res-right-ans">✓ ${escapeHtml(m.correct)}</div>
+        </div>
+        <div class="row-btns">
+          <button class="mini-btn conj" title="Konjugation">🔄</button>
+          <button class="mini-btn" title="Audio">🔊</button>
+        </div>
+      `;
+      const btns = row.querySelectorAll(".mini-btn");
+      btns[0].onclick = () => showConjugation(m.verb);
+      btns[1].onclick = () => speak(m.speakText || m.verb.de);
+      listEl.appendChild(row);
+    });
+  }
+
+  showScreen("sessionResult");
 }
 
 function updateStats() {
   document.getElementById("score").textContent = "✓ "+score;
   document.getElementById("streak").textContent = "🔥 "+streak;
-  document.getElementById("remaining").textContent = t("remaining")+" "+queue.length;
+  document.getElementById("remaining").textContent = remWord() + queue.length;
   document.getElementById("progress").style.width = (totalInSession?((totalInSession-queue.length)/totalInSession*100):0)+"%";
 }
 function updateTestStats() {
   document.getElementById("testScore").textContent = "✓ "+score;
   document.getElementById("testStreak").textContent = "🔥 "+streak;
-  document.getElementById("testRem").textContent = t("remaining")+" "+queue.length;
+  document.getElementById("testRem").textContent = remWord() + queue.length;
   document.getElementById("testProgress").style.width = (totalInSession?((totalInSession-queue.length)/totalInSession*100):0)+"%";
 }
+function updateConjTestStats() {
+  document.getElementById("ctScore").textContent = "✓ "+score;
+  document.getElementById("ctStreak").textContent = "🔥 "+streak;
+  document.getElementById("ctRem").textContent = remWord() + queue.length;
+  document.getElementById("ctProgress").style.width = (totalInSession?((totalInSession-queue.length)/totalInSession*100):0)+"%";
+}
 
+// ===================== MODALS (EXAMPLE + CONJUGATION) =====================
+let modalVerb = null;
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("show");
+}
+
+function showExample(verbObj) {
+  const v = verbObj || currentItem;
+  if (!v) return;
+  modalVerb = v;
+  const d = ui();
+  document.getElementById("exModalTitle").innerHTML = `${d.exBtn}: ${v.emoji || ""} ${escapeHtml(v.de)}`;
+  document.getElementById("exLabStmt").textContent = d.exLabStmt;
+  document.getElementById("exLabQuest").textContent = d.exLabQuest;
+
+  document.getElementById("exDe1").textContent = v.ex1.de;
+  document.getElementById("exTr1").textContent = v.ex1[lang] || v.ex1.ru;
+  document.getElementById("exPron1").textContent = `[ ${v.ex1.pron[lang] || v.ex1.pron.ru} ]`;
+
+  document.getElementById("exDe2").textContent = v.ex2.de;
+  document.getElementById("exTr2").textContent = v.ex2[lang] || v.ex2.ru;
+  document.getElementById("exPron2").textContent = `[ ${v.ex2.pron[lang] || v.ex2.pron.ru} ]`;
+
+  document.getElementById("exCloseBtn").textContent = d.exClose;
+  document.getElementById("exOverlay").classList.add("show");
+}
+
+function speakEx(idx) {
+  if (!modalVerb) return;
+  speak(idx === 0 ? modalVerb.ex1.de : modalVerb.ex2.de);
+}
+
+function highlightForm(formStr, personIdx, conjArr) {
+  if (!formStr) return "";
+  const parts = formStr.split(" ");
+  const verbPart = parts[0];
+  const restPart = parts.slice(1).join(" ");
+
+  function wrapRed(s) {
+    return `<span class="conj-chg">${escapeHtml(s)}</span>`;
+  }
+
+  let highlightedVerb = escapeHtml(verbPart);
+
+  if (personIdx === 0) {
+    if (verbPart === "bin" || verbPart === "weiß") {
+      highlightedVerb = wrapRed(verbPart);
+    } else if (verbPart.endsWith("e")) {
+      highlightedVerb = escapeHtml(verbPart.slice(0, -1)) + wrapRed("e");
+    }
+  } else if (personIdx === 1) {
+    if (verbPart === "bist") {
+      highlightedVerb = wrapRed("bist");
+    } else if (verbPart.endsWith("est")) {
+      const stem = verbPart.slice(0, -3);
+      highlightedVerb = highlightStemDiff(stem, conjArr[0]) + wrapRed("est");
+    } else if (verbPart.endsWith("st")) {
+      const stem = verbPart.slice(0, -2);
+      highlightedVerb = highlightStemDiff(stem, conjArr[0]) + wrapRed("st");
+    } else if (verbPart.endsWith("t")) {
+      const stem = verbPart.slice(0, -1);
+      highlightedVerb = highlightStemDiff(stem, conjArr[0]) + wrapRed("t");
+    }
+  } else if (personIdx === 4) {
+    if (verbPart === "seid" || verbPart === "habt") {
+      highlightedVerb = wrapRed(verbPart);
+    } else if (verbPart.endsWith("et")) {
+      highlightedVerb = escapeHtml(verbPart.slice(0, -2)) + wrapRed("et");
+    } else if (verbPart.endsWith("t")) {
+      highlightedVerb = escapeHtml(verbPart.slice(0, -1)) + wrapRed("t");
+    }
+  } else if (personIdx === 2) {
+    if (["ist", "hat", "kann", "darf", "mag", "will", "soll"].includes(verbPart)) {
+      highlightedVerb = highlightStemDiff(verbPart, conjArr[0]);
+    } else if (verbPart.endsWith("et")) {
+      const stem = verbPart.slice(0, -2);
+      highlightedVerb = highlightStemDiff(stem, conjArr[0]) + wrapRed("et");
+    } else if (verbPart.endsWith("t")) {
+      const stem = verbPart.slice(0, -1);
+      highlightedVerb = highlightStemDiff(stem, conjArr[0]) + wrapRed("t");
+    }
+  }
+
+  const sepHtml = restPart ? ` ${wrapRed(restPart)}` : "";
+  return `${highlightedVerb}${sepHtml}`;
+}
+
+function highlightStemDiff(stem, ichForm) {
+  const baseStem = (ichForm || "").split(" ")[0].replace(/e$/, "");
+  let firstDiff = -1;
+  let lastDiff = -1;
+  const maxLen = Math.max(stem.length, baseStem.length);
+  for (let i = 0; i < maxLen; i++) {
+    if (stem[i] !== baseStem[i]) {
+      if (firstDiff === -1) firstDiff = i;
+      lastDiff = i;
+    }
+  }
+  if (firstDiff !== -1 && firstDiff < stem.length) {
+    const endIdx = Math.min(lastDiff + 1, stem.length);
+    const before = escapeHtml(stem.slice(0, firstDiff));
+    const changed = `<span class="conj-chg">${escapeHtml(stem.slice(firstDiff, endIdx))}</span>`;
+    const after = escapeHtml(stem.slice(endIdx));
+    return before + changed + after;
+  }
+  return escapeHtml(stem);
+}
+
+function showConjugation(verbObj) {
+  const v = verbObj || currentItem;
+  if (!v) return;
+  modalVerb = v;
+  const d = ui();
+  document.getElementById("conjTitle").innerHTML = `${d.conjTitlePrefix}${v.emoji || ""} ${escapeHtml(v.de)}`;
+  document.getElementById("conjInfTr").textContent = `${v.de} — ${tr(v)}`;
+  document.getElementById("conjInfPron").textContent = `[ ${v.pronInf} ]`;
+
+  const ihrForm = v.conj[4] || v.de;
+  const pluralForm = v.conj[3] || v.de;
+  const rowsData = [
+    { rowCfg: d.conjRows[0], formHtml: highlightForm(v.conj[0], 0, v.conj), speakText: `ich ${v.conj[0]}` },
+    { rowCfg: d.conjRows[1], formHtml: highlightForm(v.conj[1], 1, v.conj), speakText: `du ${v.conj[1]}` },
+    { rowCfg: d.conjRows[2], formHtml: highlightForm(v.conj[2], 2, v.conj), speakText: `er ${v.conj[2]}` },
+    { rowCfg: d.conjRows[3], formHtml: highlightForm(ihrForm, 4, v.conj), speakText: `ihr ${ihrForm}` },
+    { rowCfg: d.conjRows[4], formHtml: escapeHtml(pluralForm), speakText: `wir ${pluralForm}` }
+  ];
+
+  const tbody = document.getElementById("conjTableBody");
+  tbody.innerHTML = "";
+
+  rowsData.forEach(item => {
+    const trEl = document.createElement("tr");
+    const safeSpeak = item.speakText.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    trEl.innerHTML = `
+      <td class="conj-pronoun">${escapeHtml(item.rowCfg.main)}<span class="conj-pron-de">${escapeHtml(item.rowCfg.sub)}</span></td>
+      <td class="conj-form">${item.formHtml}</td>
+      <td style="text-align:right;width:36px"><button class="mini-btn" onclick="speak('${safeSpeak}')">🔊</button></td>
+    `;
+    tbody.appendChild(trEl);
+  });
+
+  document.getElementById("conjCloseBtn").textContent = d.exClose;
+  document.getElementById("conjOverlay").classList.add("show");
+}
+
+// ===================== TRAIN =====================
 function nextCard() {
+  const d = ui();
   if (!queue.length) {
-    document.getElementById("promptMain").textContent = t("done");
-    document.getElementById("promptLabel").textContent = t("sessionEnd");
-    document.getElementById("transcription").textContent = "✓ "+score+" / "+totalInSession;
-    document.getElementById("inputArea").style.display = "none";
+    showSessionSummary();
     return;
   }
+  cardLocked = false;
   document.getElementById("inputArea").style.display = "block";
+  document.getElementById("exBtnTrain").style.display = "inline-block";
+  document.getElementById("conjBtnTrain").style.display = "inline-block";
   currentItem = queue.shift();
   const label = document.getElementById("promptLabel");
   const main = document.getElementById("promptMain");
+  const sub = document.getElementById("subInfo");
   const input = document.getElementById("userInput");
 
   if (currentMode==="de2ru" || currentMode==="listen") {
-    label.textContent = currentMode==="listen" ? "Слушай и напиши перевод" : "Напиши перевод";
-    main.textContent = currentMode==="listen" ? "🔊" : currentItem.de;
-    input.placeholder = lang==="uk" ? "наприклад: робити" : "например: делать";
+    label.textContent = currentMode==="listen" ? d.listenPrompt : d.writeTrPrompt;
+    main.innerHTML = currentMode==="listen" ? "🔊" : formatVerbTitle(currentItem, true);
+    sub.textContent = currentMode==="listen" ? "" : `[ ${currentItem.pronInf} ]`;
+    input.placeholder = d.trPlaceholder;
   } else {
-    label.textContent = "Напиши немецкий глагол";
-    main.textContent = tr(currentItem);
-    input.placeholder = "например: machen";
+    label.textContent = d.writeDePrompt;
+    main.innerHTML = `${emojiHtml(currentItem)}${escapeHtml(tr(currentItem))}`;
+    sub.textContent = "";
+    input.placeholder = d.dePlaceholder;
   }
-  document.getElementById("feedback").textContent = "";
+  document.getElementById("feedback").innerHTML = "";
   document.getElementById("feedback").className = "feedback";
   input.value = "";
   setTimeout(()=>input.focus(), 80);
-  if (autoSpeak || currentMode==="listen") setTimeout(()=>speak(currentItem.de), 250);
+  if (autoSpeak || currentMode==="listen") scheduleAdvance(()=>speak(currentItem.de), 250);
   updateStats();
 }
 
 function normalize(s) {
   return s.toLowerCase().replace(/ß/g,"ss").replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue")
-    .replace(/[^a-zа-яёіїєґ0-9\s]/gi,"").replace(/\s+/g," ").trim();
+    .replace(/\(.*?\)/g,"").replace(/[^a-zа-яёіїєґ0-9\s]/gi,"").replace(/\s+/g," ").trim();
+}
+
+let advanceTimer = null;
+function scheduleAdvance(fn, delay) {
+  if (advanceTimer) clearTimeout(advanceTimer);
+  advanceTimer = setTimeout(fn, delay);
+}
+function clearScheduledAdvance() {
+  if (advanceTimer) { clearTimeout(advanceTimer); advanceTimer = null; }
 }
 
 function checkAnswer() {
+  if (cardLocked) return;
   const val = document.getElementById("userInput").value.trim();
   if (!val) return;
+  cardLocked = true;
+  answeredCount++;
+  const d = ui();
   let correct = false;
   const de = currentItem.de;
   const translation = tr(currentItem);
@@ -550,158 +1670,450 @@ function checkAnswer() {
   if (currentMode==="de2ru" || currentMode==="listen") {
     const normUser = normalize(val);
     const variants = translation.split("/").map(s=>normalize(s.trim()));
-    correct = variants.some(v => strictMode ? normUser===v : (normUser===v || normUser.includes(v) || v.includes(normUser)));
+    correct = variants.some(v => {
+      if (!v) return false;
+      if (strictMode || normUser.length < 3) return normUser === v;
+      return normUser === v || normUser.includes(v) || v.includes(normUser);
+    });
   } else {
-    const nu = normalize(val), nc = normalize(de);
-    correct = strictMode ? nu===nc : (nu===nc || nc.startsWith(nu) || nu===nc.replace(/en$/,""));
+    const nu = normalize(val);
+    const nc = normalize(de);
+    correct = strictMode ? (nu === nc) : (nu === nc || (nu.length >= 3 && nc.startsWith(nu)));
   }
 
   const fb = document.getElementById("feedback");
   if (correct) {
-    fb.textContent = t("correct"); fb.className = "feedback ok";
+    fb.innerHTML = `✓ ${d.correctMsg} ${formatVerbTitle(currentItem, true)} — ${escapeHtml(translation)}`;
+    fb.className = "feedback ok";
     score++; streak++;
+    if (streak > maxStreak) maxStreak = streak;
     if (mistakes[de]) { mistakes[de]=Math.max(0,mistakes[de]-1); if(!mistakes[de]) delete mistakes[de]; }
+    if (currentMode === "ru2de" && autoSpeak) speak(de);
   } else {
-    fb.textContent = `✗ ${de} — ${translation}`;
+    fb.innerHTML = `✗ ${formatVerbTitle(currentItem, true)} — ${escapeHtml(translation)}`;
     fb.className = "feedback err";
     streak = 0;
     mistakes[de] = (mistakes[de]||0)+1;
+    const isDePrompt = (currentMode === "de2ru" || currentMode === "listen");
+    sessionMistakes.push({
+      verb: currentItem,
+      prompt: isDePrompt ? de : translation,
+      chosen: val,
+      correct: isDePrompt ? translation : de,
+      speakText: de
+    });
+    if (autoSpeak) speak(de);
   }
-  localStorage.setItem("v2mist", JSON.stringify(mistakes));
+  localStorage.setItem("v3mist", JSON.stringify(mistakes));
   updateStats();
-  setTimeout(nextCard, correct ? 700 : 3000);
+  scheduleAdvance(nextCard, correct ? 1000 : 2800);
 }
 
 function skipCard() {
-  document.getElementById("feedback").textContent = `→ ${currentItem.de} — ${tr(currentItem)}`;
-  mistakes[currentItem.de] = (mistakes[currentItem.de]||0)+1;
-  localStorage.setItem("v2mist", JSON.stringify(mistakes));
-  setTimeout(nextCard, 1800);
+  if (cardLocked) return;
+  cardLocked = true;
+  answeredCount++;
+  const d = ui();
+  const de = currentItem.de;
+  const translation = tr(currentItem);
+  const isDePrompt = (currentMode === "de2ru" || currentMode === "listen");
+  document.getElementById("feedback").innerHTML = `→ ${formatVerbTitle(currentItem, true)} — ${escapeHtml(translation)}`;
+  streak = 0;
+  mistakes[de] = (mistakes[de]||0)+1;
+  sessionMistakes.push({
+    verb: currentItem,
+    prompt: isDePrompt ? de : translation,
+    chosen: d.resSkipped,
+    correct: isDePrompt ? translation : de,
+    speakText: de
+  });
+  localStorage.setItem("v3mist", JSON.stringify(mistakes));
+  updateStats();
+  scheduleAdvance(nextCard, 1900);
 }
 
-function endSession() { showScreen("menu"); }
+function endSession() { clearScheduledAdvance(); showScreen("menu"); }
 
-// ===================== TEST MCQ =====================
+// ===================== TEST (4 OPTIONS) =====================
 function nextTest() {
+  const d = ui();
   if (!queue.length) {
-    document.getElementById("testMain").textContent = t("done");
-    document.getElementById("testLabel").textContent = t("sessionEnd");
-    document.getElementById("testOptions").innerHTML = "";
-    document.getElementById("testFeedback").textContent = "✓ "+score+" / "+totalInSession;
+    showSessionSummary();
     return;
   }
+  cardLocked = false;
+  document.getElementById("exBtnTest").style.display = "inline-block";
+  document.getElementById("conjBtnTest").style.display = "inline-block";
   currentItem = queue.shift();
   const isDe = currentMode === "testDe";
-  document.getElementById("testLabel").textContent = isDe ? "Выбери перевод" : "Выбери глагол";
-  document.getElementById("testMain").textContent = isDe ? currentItem.de : tr(currentItem);
+  document.getElementById("testLabel").textContent = isDe ? d.chooseTr : d.chooseDe;
+  document.getElementById("testMain").innerHTML = isDe ? formatVerbTitle(currentItem, true) : `${emojiHtml(currentItem)}${escapeHtml(tr(currentItem))}`;
+  document.getElementById("testSub").textContent = isDe ? `[ ${currentItem.pronInf} ]` : "";
   document.getElementById("testFeedback").textContent = "";
   document.getElementById("testFeedback").className = "feedback";
 
-  // 4 options
-  const correct = isDe ? tr(currentItem) : currentItem.de;
-  let pool = getFiltered().filter(v => v.de !== currentItem.de);
+  let pool = VERBS.filter(v => v.de !== currentItem.de);
   for (let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-  const wrongs = pool.slice(0,3).map(v => isDe ? tr(v) : v.de);
-  const opts = [correct, ...wrongs];
-  for (let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]];}
+  const items = [currentItem, ...pool.slice(0,3)];
+  for (let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}
 
   const box = document.getElementById("testOptions");
   box.innerHTML = "";
-  opts.forEach(o => {
+  items.forEach(item => {
     const b = document.createElement("button");
     b.className = "btn opt";
-    b.textContent = o;
-    b.onclick = () => chooseOption(b, o, correct, isDe);
+    b.innerHTML = isDe ? escapeHtml(tr(item)) : formatVerbTitle(item, true);
+    b.dataset.de = item.de;
+    b.onclick = () => chooseOption(b, item);
     box.appendChild(b);
   });
-  if (autoSpeak && isDe) setTimeout(()=>speak(currentItem.de), 250);
+  if (autoSpeak && isDe) scheduleAdvance(()=>speak(currentItem.de), 250);
   updateTestStats();
 }
 
-function chooseOption(btn, chosen, correct, isDe) {
+function chooseOption(btn, chosenItem) {
+  if (cardLocked) return;
+  cardLocked = true;
+  answeredCount++;
   const all = document.querySelectorAll("#testOptions .btn");
   all.forEach(b => b.onclick = null);
-  if (chosen === correct) {
+  const isOk = (chosenItem.de === currentItem.de);
+  const isDe = currentMode === "testDe";
+  if (isOk) {
     btn.classList.add("correct");
-    document.getElementById("testFeedback").textContent = t("correct");
+    document.getElementById("testFeedback").innerHTML = `✓ ${formatVerbTitle(currentItem, true)} — ${escapeHtml(tr(currentItem))}`;
     document.getElementById("testFeedback").className = "feedback ok";
     score++; streak++;
+    if (streak > maxStreak) maxStreak = streak;
     if (mistakes[currentItem.de]) { mistakes[currentItem.de]=Math.max(0,mistakes[currentItem.de]-1); if(!mistakes[currentItem.de]) delete mistakes[currentItem.de]; }
   } else {
     btn.classList.add("wrong");
-    all.forEach(b => { if (b.textContent===correct) b.classList.add("correct"); });
-    document.getElementById("testFeedback").textContent = `✗ ${currentItem.de} — ${tr(currentItem)}`;
+    all.forEach(b => { if (b.dataset.de === currentItem.de) b.classList.add("correct"); });
+    document.getElementById("testFeedback").innerHTML = `✗ ${formatVerbTitle(currentItem, true)} — ${escapeHtml(tr(currentItem))}`;
     document.getElementById("testFeedback").className = "feedback err";
     streak = 0;
     mistakes[currentItem.de] = (mistakes[currentItem.de]||0)+1;
+    sessionMistakes.push({
+      verb: currentItem,
+      prompt: isDe ? currentItem.de : tr(currentItem),
+      chosen: isDe ? tr(chosenItem) : chosenItem.de,
+      correct: isDe ? tr(currentItem) : currentItem.de,
+      speakText: currentItem.de
+    });
   }
-  localStorage.setItem("v2mist", JSON.stringify(mistakes));
+  if (autoSpeak) speak(currentItem.de);
+  localStorage.setItem("v3mist", JSON.stringify(mistakes));
   updateTestStats();
-  setTimeout(nextTest, chosen===correct ? 800 : 2800);
+  scheduleAdvance(nextTest, isOk ? 900 : 2600);
+}
+
+// ===================== CONJUGATION TEST (6 OPTIONS) =====================
+function buildConjOptions(verb, targetIdx) {
+  const correctForm = verb.conj[targetIdx];
+  const opts = new Set([correctForm]);
+
+  verb.conj.forEach(f => {
+    if (f && f !== correctForm) opts.add(f);
+  });
+
+  const parts = verb.de.split(" ");
+  const baseInf = parts[parts.length - 1];
+  const stem = baseInf.endsWith("en") ? baseInf.slice(0, -2) : (baseInf.endsWith("n") ? baseInf.slice(0, -1) : baseInf);
+  const sepPrefix = parts.length > 1 ? (" " + parts[0]) : "";
+  const synthetic = [
+    stem + "e" + sepPrefix,
+    stem + "st" + sepPrefix,
+    stem + "t" + sepPrefix,
+    stem + "en" + sepPrefix,
+    stem + "et" + sepPrefix,
+    stem + "est" + sepPrefix
+  ];
+  synthetic.forEach(s => {
+    if (opts.size < 6 && s.trim() && s !== correctForm) opts.add(s);
+  });
+
+  if (opts.size < 6) {
+    const others = VERBS.filter(v => v.de !== verb.de);
+    for (let i = others.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [others[i], others[j]] = [others[j], others[i]];
+    }
+    for (const ov of others) {
+      const candidate = ov.conj[targetIdx];
+      if (candidate && candidate !== correctForm) opts.add(candidate);
+      if (opts.size >= 6) break;
+    }
+  }
+
+  const arr = Array.from(opts).slice(0, 6);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function nextConjTest() {
+  const d = ui();
+  if (!queue.length) {
+    showSessionSummary();
+    return;
+  }
+  cardLocked = false;
+  currentItem = queue.shift();
+  currentPronounIdx = Math.floor(Math.random() * 6);
+  const pronObj = d.pronouns[currentPronounIdx];
+
+  document.getElementById("ctLabel").textContent = d.chooseConj;
+  document.getElementById("ctVerb").innerHTML = formatVerbTitle(currentItem, true);
+  document.getElementById("ctVerbSub").textContent = `${tr(currentItem)} · [ ${currentItem.pronInf} ]`;
+  document.getElementById("ctPronoun").textContent = pronObj.de;
+  document.getElementById("ctPronounHint").textContent = pronObj.hint;
+  document.getElementById("ctFeedback").textContent = "";
+  document.getElementById("ctFeedback").className = "feedback";
+
+  const correctForm = currentItem.conj[currentPronounIdx];
+  const options = buildConjOptions(currentItem, currentPronounIdx);
+  const box = document.getElementById("ctOptions");
+  box.innerHTML = "";
+
+  options.forEach(formStr => {
+    const b = document.createElement("button");
+    b.className = "btn opt";
+    b.textContent = formStr;
+    b.dataset.form = formStr;
+    b.onclick = () => chooseConjOption(b, formStr, correctForm, pronObj);
+    box.appendChild(b);
+  });
+
+  if (autoSpeak) scheduleAdvance(() => speak(currentItem.de), 250);
+  updateConjTestStats();
+}
+
+function chooseConjOption(btn, chosenForm, correctForm, pronObj) {
+  if (cardLocked) return;
+  cardLocked = true;
+  answeredCount++;
+  const all = document.querySelectorAll("#ctOptions .btn");
+  all.forEach(b => b.onclick = null);
+  const isOk = (chosenForm === correctForm);
+  const speakPron = pronObj.de.split("/")[0].trim().toLowerCase();
+  const phrase = `${speakPron} ${correctForm}`;
+
+  if (isOk) {
+    btn.classList.add("correct");
+    document.getElementById("ctFeedback").innerHTML = `✓ ${escapeHtml(pronObj.de)} <b>${escapeHtml(correctForm)}</b>`;
+    document.getElementById("ctFeedback").className = "feedback ok";
+    score++;
+    streak++;
+    if (streak > maxStreak) maxStreak = streak;
+    if (mistakes[currentItem.de]) {
+      mistakes[currentItem.de] = Math.max(0, mistakes[currentItem.de] - 1);
+      if (!mistakes[currentItem.de]) delete mistakes[currentItem.de];
+    }
+  } else {
+    btn.classList.add("wrong");
+    all.forEach(b => {
+      if (b.dataset.form === correctForm) b.classList.add("correct");
+    });
+    document.getElementById("ctFeedback").innerHTML = `✗ ${escapeHtml(pronObj.de)} <b>${escapeHtml(correctForm)}</b>`;
+    document.getElementById("ctFeedback").className = "feedback err";
+    streak = 0;
+    mistakes[currentItem.de] = (mistakes[currentItem.de] || 0) + 1;
+    sessionMistakes.push({
+      verb: currentItem,
+      prompt: `${currentItem.de} (${pronObj.de})`,
+      chosen: chosenForm,
+      correct: `${pronObj.de} ${correctForm}`,
+      speakText: phrase
+    });
+  }
+
+  if (autoSpeak) speak(phrase);
+  localStorage.setItem("v3mist", JSON.stringify(mistakes));
+  updateConjTestStats();
+  scheduleAdvance(nextConjTest, isOk ? 1000 : 2600);
 }
 
 // ===================== FLASH =====================
 function nextFlash() {
+  const d = ui();
   if (!queue.length) {
-    document.getElementById("flashFront").textContent = t("done");
-    document.getElementById("flashBack").textContent = "✓ "+score;
+    showSessionSummary();
     return;
   }
+  document.getElementById("exBtnFlash").style.display = "inline-block";
+  document.getElementById("conjBtnFlash").style.display = "inline-block";
   currentItem = queue.shift();
   flashIndex++;
-  document.getElementById("flashFront").textContent = currentItem.de;
-  document.getElementById("flashBack").textContent = tr(currentItem);
+  document.getElementById("flashFront").innerHTML = formatVerbTitle(currentItem, true);
+  document.getElementById("flashFrontSub").textContent = `[ ${currentItem.pronInf} ]`;
+  document.getElementById("flashBack").innerHTML = `${emojiHtml(currentItem)}${escapeHtml(tr(currentItem))}`;
+  document.getElementById("flashBackSub").textContent = currentItem.ex1.de;
   document.getElementById("flashInner").classList.remove("flipped");
-  document.getElementById("flashScore").textContent = "Карточка "+flashIndex;
-  document.getElementById("flashTotal").textContent = t("remaining")+" "+queue.length;
-  if (autoSpeak) setTimeout(()=>speak(currentItem.de), 300);
+  document.getElementById("flashScore").textContent = d.cardWord + flashIndex;
+  document.getElementById("flashTotal").textContent = remWord() + queue.length;
+  if (autoSpeak) scheduleAdvance(()=>speak(currentItem.de), 300);
 }
 function flipCard() { document.getElementById("flashInner").classList.toggle("flipped"); }
 function flashNext(knew) {
-  if (knew) score++;
-  else { mistakes[currentItem.de]=(mistakes[currentItem.de]||0)+1; localStorage.setItem("v2mist",JSON.stringify(mistakes)); }
+  answeredCount++;
+  if (knew) {
+    score++;
+    streak++;
+    if (streak > maxStreak) maxStreak = streak;
+  } else {
+    streak = 0;
+    mistakes[currentItem.de]=(mistakes[currentItem.de]||0)+1;
+    localStorage.setItem("v3mist",JSON.stringify(mistakes));
+    sessionMistakes.push({
+      verb: currentItem,
+      prompt: currentItem.de,
+      chosen: "",
+      correct: tr(currentItem),
+      speakText: currentItem.de
+    });
+  }
   nextFlash();
 }
 
-// ===================== LIST + FAVORITES =====================
-function showList() { showScreen("list"); renderList(); }
+// ===================== LIST (FILTERED) =====================
+let listScope = "filter";
+
+function syncListScopeUI() {
+  const btnFilter = document.getElementById("listModeFilter");
+  const btnAll = document.getElementById("listModeAll");
+  if (btnFilter) btnFilter.classList.toggle("active", listScope === "filter");
+  if (btnAll) btnAll.classList.toggle("active", listScope === "all");
+}
+
+function setListScope(scope) {
+  listScope = scope === "all" ? "all" : "filter";
+  syncListScopeUI();
+  renderList();
+}
+
+function showList() {
+  showEmojis = document.getElementById("showEmojis").classList.contains("on");
+  listScope = "filter";
+  syncListScopeUI();
+  showScreen("list");
+  renderList();
+}
 
 function toggleFav(de) {
   const i = favorites.indexOf(de);
   if (i >= 0) favorites.splice(i,1);
   else favorites.push(de);
-  localStorage.setItem("v2fav", JSON.stringify(favorites));
+  localStorage.setItem("v3fav", JSON.stringify(favorites));
   renderList();
 }
 
 function renderList() {
+  const d = ui();
+  syncListScopeUI();
   const q = (document.getElementById("listSearch").value || "").toLowerCase().trim();
-  let list = VERBS.slice();
-  if (q) list = list.filter(v => v.de.includes(q) || v.ru.toLowerCase().includes(q) || v.uk.toLowerCase().includes(q));
-  list.sort((a,b) => a.de.localeCompare(b.de));
-  document.getElementById("listCount").textContent = list.length + " глаголов · ⭐ " + favorites.length;
+  let list = listScope === "all" ? VERBS.slice() : getFiltered();
+  if (q) {
+    list = list.filter(v =>
+      v.de.toLowerCase().includes(q) ||
+      (v.ru && v.ru.toLowerCase().includes(q)) ||
+      (v.uk && v.uk.toLowerCase().includes(q)) ||
+      (v.en && v.en.toLowerCase().includes(q))
+    );
+  }
+  list.sort((a,b) => a.de.localeCompare(b.de, "de"));
+  const scopeLabel = listScope === "all" ? d.listModeAll : ((d.filters && d.filters[filter]) || filter);
+  document.getElementById("listCount").textContent = `${list.length}${d.verbsCountSuffix} (${scopeLabel}) · ⭐ ${favorites.length}`;
   const body = document.getElementById("listBody");
   body.innerHTML = "";
   list.forEach(v => {
     const row = document.createElement("div");
     row.className = "verb-row";
     const starOn = favorites.includes(v.de);
-    row.innerHTML = `<button class="star ${starOn?"on":""}" data-de="${v.de}">${starOn?"★":"☆"}</button>
-      <span class="de">${v.de}</span><span class="tr">${tr(v)}</span>`;
+    row.innerHTML = `
+      <button class="star ${starOn?"on":""}">${starOn?"★":"☆"}</button>
+      <div class="verb-main">${formatVerbTitle(v, true)}</div>
+      <div class="verb-tr">${escapeHtml(tr(v))}</div>
+      <div class="row-btns">
+        <button class="mini-btn" title="Beispiel">💬</button>
+        <button class="mini-btn conj" title="Konjugation">🔄</button>
+        <button class="mini-btn" title="Audio">🔊</button>
+      </div>`;
     row.querySelector(".star").onclick = (e) => { e.stopPropagation(); toggleFav(v.de); };
+    const btns = row.querySelectorAll(".mini-btn");
+    btns[0].onclick = (e) => { e.stopPropagation(); showExample(v); };
+    btns[1].onclick = (e) => { e.stopPropagation(); showConjugation(v); };
+    btns[2].onclick = (e) => { e.stopPropagation(); speak(v.de); };
+    row.onclick = () => showExample(v);
     body.appendChild(row);
   });
 }
 
-// ===================== TTS =====================
+// ===================== PAIRED VERBS SCREEN =====================
+function showPairs() {
+  showEmojis = document.getElementById("showEmojis").classList.contains("on");
+  showScreen("pairs");
+  renderPairs();
+}
+
+function renderPairs() {
+  const d = ui();
+  document.getElementById("pairsCount").textContent = `${d.pairsCountText} (${VERB_PAIRS.length})`;
+  const body = document.getElementById("pairsBody");
+  body.innerHTML = "";
+  const verbMap = {};
+  VERBS.forEach(v => verbMap[v.de] = v);
+
+  VERB_PAIRS.forEach(p => {
+    const va = verbMap[p.a];
+    const vb = verbMap[p.b];
+    if (!va || !vb) return;
+    const card = document.createElement("div");
+    card.className = "pair-card";
+    card.innerHTML = `
+      <div class="pair-type">${p.type === "ant" ? d.pairAnt : d.pairConf}</div>
+      <div class="pair-grid">
+        <div class="pair-item" data-side="a">
+          <div class="pair-de">${formatVerbTitle(va, true)}</div>
+          <div class="pair-tr">${escapeHtml(tr(va))}</div>
+          <div class="pair-actions">
+            <button class="mini-btn">💬</button>
+            <button class="mini-btn conj">🔄</button>
+            <button class="mini-btn">🔊</button>
+          </div>
+        </div>
+        <div class="pair-item" data-side="b">
+          <div class="pair-de">${formatVerbTitle(vb, true)}</div>
+          <div class="pair-tr">${escapeHtml(tr(vb))}</div>
+          <div class="pair-actions">
+            <button class="mini-btn">💬</button>
+            <button class="mini-btn conj">🔄</button>
+            <button class="mini-btn">🔊</button>
+          </div>
+        </div>
+      </div>
+    `;
+    const items = card.querySelectorAll(".pair-item");
+    [va, vb].forEach((vObj, idx) => {
+      const btns = items[idx].querySelectorAll(".mini-btn");
+      btns[0].onclick = () => showExample(vObj);
+      btns[1].onclick = () => showConjugation(vObj);
+      btns[2].onclick = () => speak(vObj.de);
+    });
+    body.appendChild(card);
+  });
+}
+
+// ===================== TTS (AT -> DE fallback) =====================
 function speak(text) {
   if (!window.speechSynthesis) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = "de-DE"; u.rate = 0.9;
+  u.lang = "de-AT"; u.rate = 0.9;
   const voices = speechSynthesis.getVoices();
-  const de = voices.find(v => v.lang.startsWith("de"));
-  if (de) u.voice = de;
+  const deVoice = voices.find(v => v.lang === "de-AT") || voices.find(v => v.lang.startsWith("de"));
+  if (deVoice) u.voice = deVoice;
   speechSynthesis.speak(u);
 }
 function speakCurrent() { if (currentItem) speak(currentItem.de); }
@@ -709,18 +2121,13 @@ if (window.speechSynthesis) { speechSynthesis.onvoiceschanged = ()=>{}; speechSy
 
 document.getElementById("userInput").addEventListener("keydown", e => { if (e.key==="Enter") checkAnswer(); });
 
-// init filter button state
 document.querySelectorAll("#filterButtons .btn").forEach(b => b.classList.toggle("active", b.dataset.filter===filter));
 document.querySelectorAll("#langButtons .btn").forEach(b => b.classList.toggle("active", b.dataset.lang===lang));
+applyLanguage();
 </script>
 
-
-  <!-- Вставляем кнопку и скрипт скачивания ПОСЛЕ закрывающего </script> -->
-  <div style="text-align: center; margin: 28px 0 16px;">
-    <button
-      id="download-page-btn"
-      type="button"
-      style="
+  <div style="text-align: center; margin: 24px 0 16px;">
+    <button id="download-page-btn" type="button" style="
         background: transparent;
         color: #64748b;
         border: 1px solid #cbd5e1;
@@ -729,21 +2136,29 @@ document.querySelectorAll("#langButtons .btn").forEach(b => b.classList.toggle("
         font-size: 13px;
         font-family: inherit;
         cursor: pointer;
-      "
-    >
+      ">
       ⬇ Скачать для работы без интернета
     </button>
   </div>
 
   <script>
     document.getElementById('download-page-btn').addEventListener('click', function () {
-      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const menuEl = clone.querySelector('#menu');
+      if (menuEl) menuEl.classList.add('active');
+      const titleEl = clone.querySelector('#appTitle');
+      if (titleEl) titleEl.style.display = 'block';
+      clone.querySelectorAll('.ex-overlay').forEach(o => o.classList.remove('show'));
+
+      const stamp = `<!-- Offline export by ${APP_SIGNATURE.author} (${APP_SIGNATURE.contact}) · ${new Date().toISOString().slice(0,10)} -->\n`;
+      const htmlContent = '<!DOCTYPE html>\n' + stamp + clone.outerHTML;
       const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
 
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'ziffern.html';
+      link.download = 'Verben_A1A2_AT_offline_5.0_1_v2.html';
       document.body.appendChild(link);
       link.click();
 
@@ -751,6 +2166,5 @@ document.querySelectorAll("#langButtons .btn").forEach(b => b.classList.toggle("
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
   </script>
-
 </body>
 </html>
